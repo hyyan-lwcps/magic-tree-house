@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>神奇樹屋 1：恐龍谷大冒險 — 全 10 章逐章互動劇場</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入清晰易讀的繁體中文字型與完整彩色 Emoji 支援 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Noto Sans TC', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    /* 森林樹屋與白堊紀探險背景紋理 */
+    body {
+      background-color: #162a1d;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(217, 119, 6, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(45, 90, 60, 0.45) 0%, transparent 50%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 10px);
+      min-height: 100vh;
+      color: #2c1a0e;
+    }
+
+    /* 羊皮紙與原木質感主卡片 */
+    .parchment-card {
+      background: #fbf6eb;
+      border: 3px solid #8c5a2b;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), inset 0 0 28px rgba(140, 90, 43, 0.14);
+    }
+
+    /* 12 關卡導覽按鈕樣式 */
+    .step-btn {
+      transition: all 0.22s ease;
+    }
+    .step-btn.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background-color: #e7decb;
+      color: #7c6f5b;
+    }
+    .step-btn.unlocked {
+      cursor: pointer;
+      background-color: #f3ead3;
+      color: #4a2e1b;
+    }
+    .step-btn.unlocked:hover {
+      background-color: #e6d6b3;
+    }
+    .step-btn.active {
+      background: linear-gradient(135deg, #2d5a3c, #1b3624) !important;
+      color: #fde68a !important;
+      border-color: #d97706 !important;
+      box-shadow: 0 3px 10px rgba(45, 90, 60, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* 背包物品選擇卡片 */
+    .bag-item-card {
+      transition: all 0.2s ease;
+    }
+    .bag-item-card:hover {
+      transform: translateY(-2px);
+    }
+    .bag-item-card.selected {
+      background-color: #ecfdf5;
+      border-color: #2d5a3c;
+      box-shadow: 0 0 0 3px rgba(45, 90, 60, 0.22);
+    }
+
+    /* 選項卡片懸停特效 */
+    .choice-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .choice-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(74, 46, 27, 0.14);
+    }
+
+    /* 3D 翻頁書閱讀器樣式 */
+    .book-stage {
+      perspective: 1800px;
+    }
+    .book-cover {
+      background: linear-gradient(135deg, #4a2e1b 0%, #2c1810 100%);
+      border: 3px solid #d97706;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), inset 0 0 15px rgba(0, 0, 0, 0.6);
+    }
+    .book-paper {
+      position: relative;
+      background: #fdf8ee;
+      box-shadow:
+        inset 18px 0 24px -12px rgba(60, 40, 20, 0.28),
+        3px 3px 0 #ebe3d0,
+        6px 6px 0 #d8ccb4,
+        9px 9px 14px rgba(0, 0, 0, 0.35);
+      transform-style: preserve-3d;
+    }
+    @keyframes pageFlipNext {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(-165deg); opacity: 0; }
+    }
+    @keyframes pageFlipPrev {
+      0% { transform: rotateY(-165deg); opacity: 0.2; }
+      100% { transform: rotateY(0deg); opacity: 1; }
+    }
+    .flip-leaf-overlay {
+      position: absolute;
+      inset: 0;
+      background: #fdf8ee;
+      transform-origin: left center;
+      backface-visibility: hidden;
+      pointer-events: none;
+      z-index: 20;
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+    .animate-flip-next {
+      animation: pageFlipNext 0.5s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+    }
+    .animate-flip-prev {
+      animation: pageFlipPrev 0.5s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+    }
+
+    /* 3D 翻轉復古像素圖卡 */
+    .flip-perspective {
+      perspective: 1100px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.32s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 flex justify-center items-start">
+
+  <!-- ==========================================
+       彈窗 1：教師快捷跳轉面板
+       ========================================== -->
+  <div id="teacher-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#fbf6eb] border-4 border-[#4a2e1b] rounded-2xl max-w-md w-full p-6 shadow-2xl text-center animate-fade-in">
+      <div class="text-3xl mb-1">🔑</div>
+      <h3 class="text-xl font-black text-[#4a2e1b] mb-1">教師課堂快捷控制面板</h3>
+      <p class="text-xs sm:text-sm text-gray-600 mb-3">輸入授權碼後，可直接解鎖並跳轉至任意章節或大結局：</p>
+
+      <input type="password" id="teacher-pin-input" placeholder="請輸入教師授權碼"
+        class="w-full p-3 border-2 border-[#8c5a2b] rounded-xl text-center text-base font-bold mb-3 bg-white focus:outline-none focus:border-[#2d5a3c]">
+
+      <div class="grid grid-cols-3 gap-1.5 mb-4 text-xs font-bold">
+        <button type="button" onclick="executeTeacherJump(0)" class="p-2 bg-amber-100 hover:bg-amber-200 text-amber-950 rounded-lg border border-amber-400">🎒 背包抉擇</button>
+        <button type="button" onclick="executeTeacherJump(1)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 1 章</button>
+        <button type="button" onclick="executeTeacherJump(2)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 2 章</button>
+        <button type="button" onclick="executeTeacherJump(3)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 3 章</button>
+        <button type="button" onclick="executeTeacherJump(4)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 4 章</button>
+        <button type="button" onclick="executeTeacherJump(5)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 5 章</button>
+        <button type="button" onclick="executeTeacherJump(6)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 6 章</button>
+        <button type="button" onclick="executeTeacherJump(7)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 7 章</button>
+        <button type="button" onclick="executeTeacherJump(8)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 8 章</button>
+        <button type="button" onclick="executeTeacherJump(9)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 9 章</button>
+        <button type="button" onclick="executeTeacherJump(10)" class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-lg border border-emerald-400">第 10 章</button>
+        <button type="button" onclick="executeTeacherJump(11)" class="p-2 bg-amber-200 hover:bg-amber-300 text-amber-950 rounded-lg border border-amber-500">🏆 大結局</button>
+      </div>
+
+      <button type="button" onclick="closeTeacherModal()" class="w-full py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-xl text-sm">
+        取消關閉
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       彈窗 2：隨身背包檢視彈窗
+       ========================================== -->
+  <div id="bag-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#fbf6eb] border-4 border-[#2d5a3c] rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between border-b-2 border-[#d1c1a3] pb-3 mb-4">
+        <h3 class="text-lg sm:text-xl font-black text-[#2d5a3c]">🎒 本組隨身探險背包</h3>
+        <button type="button" onclick="closeBagModal()" class="px-3 py-1 bg-[#2d5a3c] text-amber-200 font-bold rounded-lg text-xs">✕ 關閉</button>
+      </div>
+      <div id="bag-modal-list" class="space-y-2.5 mb-5"></div>
+      <button type="button" onclick="closeBagModal()" class="w-full py-2.5 bg-gradient-to-r from-[#2d5a3c] to-[#1b3624] text-amber-200 font-bold rounded-xl text-sm">
+        收好背包繼續冒險
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       彈窗 3：探險線索筆記本彈窗
+       ========================================== -->
+  <div id="clue-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#fbf6eb] border-4 border-[#8c5a2b] rounded-2xl max-w-xl w-full max-h-[82vh] flex flex-col shadow-2xl animate-fade-in">
+      <div class="p-4 border-b-2 border-[#d1c1a3] flex items-center justify-between bg-amber-50 rounded-t-xl">
+        <h3 class="text-lg font-black text-[#4a2e1b]">📓 傑克的觀察筆記本（已解鎖章節線索）</h3>
+        <button type="button" onclick="closeClueModal()" class="px-3 py-1 bg-[#4a2e1b] text-amber-200 font-bold rounded-lg text-xs">✕ 關閉</button>
+      </div>
+      <div id="clue-modal-list" class="p-4 overflow-y-auto space-y-2.5 text-sm text-gray-800"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       彈窗 4：書頁全螢幕放大檢視
+       ========================================== -->
+  <div id="zoom-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-5xl flex flex-wrap justify-between items-center gap-2 text-white mb-2 px-2">
+      <span id="zoom-caption" class="font-bold text-amber-300 text-sm sm:text-base">📖 書頁放大檢視</span>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" id="zoom-mode-btn" onclick="toggleZoomDetailMode()" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-[#2c1a0e] rounded-lg text-xs sm:text-sm font-black transition">🔎 特寫放大</button>
+        <button type="button" onclick="flipZoomPage(-1)" class="px-3 py-1.5 bg-white/15 hover:bg-white/25 rounded-lg text-xs sm:text-sm font-bold">◀ 上一頁</button>
+        <button type="button" onclick="flipZoomPage(1)" class="px-3 py-1.5 bg-white/15 hover:bg-white/25 rounded-lg text-xs sm:text-sm font-bold">下一頁 ▶</button>
+        <button type="button" onclick="closeZoomModal()" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 rounded-lg text-xs sm:text-sm font-bold">✕ 關閉</button>
+      </div>
+    </div>
+    <div id="zoom-content" class="w-full max-w-5xl h-[84vh] overflow-auto bg-[#fdf8ee] rounded-xl p-2 sm:p-4 shadow-2xl"></div>
+  </div>
+
+  <!-- ==========================================
+       彈窗 5：通用訊息提示框
+       ========================================== -->
+  <div id="info-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#fbf6eb] border-4 border-[#d97706] rounded-2xl max-w-md w-full p-6 shadow-2xl text-center animate-fade-in">
+      <div id="info-modal-icon" class="text-4xl mb-2">🌳</div>
+      <h3 id="info-modal-title" class="text-xl font-black text-[#4a2e1b] mb-2">提示訊息</h3>
+      <p id="info-modal-msg" class="text-sm sm:text-base text-gray-700 whitespace-pre-line leading-relaxed mb-5"></p>
+      <button type="button" onclick="closeInfoModal()" class="w-full py-2.5 bg-gradient-to-r from-[#2d5a3c] to-[#1b3624] text-amber-200 font-bold rounded-xl shadow hover:opacity-95 transition">
+        我知道了
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       主容器
+       ========================================== -->
+  <div class="parchment-card rounded-3xl w-full max-w-4xl p-4 sm:p-7 my-2">
+
+    <!-- 頂部常駐功能列與樹屋暗號 -->
+    <header class="border-b-2 border-[#d1c1a3] pb-4 mb-5">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2.5 border-b border-dashed border-[#d1c1a3]">
+        <button type="button" onclick="goToWelcome()" class="px-3 py-1.5 bg-[#f3ead3] hover:bg-[#e6d6b3] text-[#4a2e1b] font-bold rounded-xl text-xs sm:text-sm border border-[#8c5a2b] transition flex items-center gap-1">
+          <span>🏠 返回首頁</span>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button type="button" onclick="openBagModal()" class="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold rounded-xl text-xs sm:text-sm border border-emerald-500 transition flex items-center gap-1">
+            <span>🎒 隨身背包</span>
+            <span id="header-bag-count" class="bg-[#2d5a3c] text-amber-200 px-1.5 py-0.2 rounded-full text-[11px]">0/3</span>
+          </button>
+          <button type="button" onclick="openClueModal()" class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold rounded-xl text-xs sm:text-sm border border-amber-500 transition flex items-center gap-1">
+            <span>📓 探險筆記</span>
+          </button>
+          <button type="button" onclick="openTeacherModal()" class="px-3 py-1.5 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-xl text-xs sm:text-sm border border-stone-400 transition flex items-center gap-1">
+            <span>🔑 教師面板</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 樹屋暗號即時狀態列 -->
+      <div id="treehouse-code-bar" class="mb-3 px-3 py-1.5 bg-[#2d5a3c] text-amber-200 rounded-xl border border-[#d97706] flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
+        <div class="flex items-center gap-1.5">
+          <span class="font-black">🔐 樹屋暗號：</span>
+          <code id="treehouse-code-text" class="bg-black/30 px-2 py-0.5 rounded font-mono font-black tracking-wider text-amber-300">S0-NONE-J0A0</code>
+        </div>
+        <span class="text-[11px] text-emerald-100/90">（格式：S[關卡]-[背包裝備]-[傑克點數][安妮點數]）</span>
+      </div>
+
+      <div class="text-center">
+        <div class="inline-flex items-center gap-2 bg-[#2d5a3c] text-amber-200 px-3.5 py-1 rounded-full text-xs font-black tracking-wider mb-1.5 shadow-sm">
+          <span>🌳 神奇樹屋 1</span>
+          <span>•</span>
+          <span>《恐龍谷大冒險》全 10 章逐章互動劇場</span>
+        </div>
+        <h1 class="text-xl sm:text-3xl font-black text-[#4a2e1b] tracking-tight">
+          🦖 穿越六千五百萬年前的白堊紀山谷
+        </h1>
+        <p class="text-xs sm:text-sm text-[#78350f] font-medium mt-1">
+          「與傑克和安妮一起爬上大橡樹，翻閱原著書頁並做出你們的冒險抉擇！」
+        </p>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         歡迎首頁畫面 (#welcome-view)
+         ========================================== -->
+    <section id="welcome-view" class="animate-fade-in text-center py-2">
+      <div class="bg-gradient-to-br from-[#2d5a3c] via-[#1f422b] to-[#13291b] text-white rounded-2xl p-6 sm:p-8 border-2 border-[#d97706] shadow-xl">
+        <div class="text-4xl sm:text-5xl mb-3">🌳🪜🦖🏅</div>
+        <h2 class="text-xl sm:text-2xl font-black text-amber-300 mb-3">
+          歡迎來到賓州蛙溪鎮的神祕橡樹下！
+        </h2>
+        <p class="text-sm sm:text-base text-emerald-50/90 max-w-2xl mx-auto leading-relaxed mb-6">
+          八歲半的哥哥<strong>傑克</strong>喜歡帶筆記本做觀察紀錄，七歲的妹妹<strong>安妮</strong>充滿勇氣又熱愛小動物。<br>
+          他們在樹林最高大的橡樹頂端發現了一間堆滿書本的神奇樹屋，一場穿越時空回到白堊紀的驚險旅程即將展開！
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left max-w-2xl mx-auto mb-6">
+          <div class="bg-white/10 border border-amber-400/35 rounded-xl p-3.5">
+            <div class="text-amber-300 font-black text-sm mb-1">🎒 1. 出發背包抉擇</div>
+            <p class="text-xs text-emerald-100/85 leading-relaxed">從 6 樣探險裝備中挑選 3 樣隨身物品，生成本組專屬「樹屋暗號」。</p>
+          </div>
+          <div class="bg-white/10 border border-amber-400/35 rounded-xl p-3.5">
+            <div class="text-amber-300 font-black text-sm mb-1">📖 2. 全 10 章逐章閱讀</div>
+            <p class="text-xs text-emerald-100/85 leading-relaxed">每章皆附原著書頁閱讀器（pp. 7–71），翻閱故事後做出關鍵抉擇。</p>
+          </div>
+          <div class="bg-white/10 border border-amber-400/35 rounded-xl p-3.5">
+            <div class="text-amber-300 font-black text-sm mb-1">🏆 3. 復古像素圖卡</div>
+            <p class="text-xs text-emerald-100/85 leading-relaxed">依背包裝備與作答傾向，在大結局頒發專屬 3D 雙面復古像素圖卡！</p>
+          </div>
+        </div>
+
+        <button type="button" onclick="startAdventure()" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#2c1a0e] font-black text-base sm:text-lg rounded-2xl shadow-lg transform hover:scale-[1.02] transition">
+          🪜 爬上繩梯：開始《恐龍谷大冒險》➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         冒險主工作區 (#adventure-workspace)
+         ========================================== -->
+    <main id="adventure-workspace" class="hidden">
+      <!-- 12 關卡導覽列 -->
+      <nav id="stepper-nav" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 mb-5 border-b-2 border-[#d1c1a3] pb-3"></nav>
+
+      <!-- 關卡 0：出發背包抉擇 -->
+      <section id="stage-0" class="stage-view hidden animate-fade-in">
+        <div class="text-center mb-4">
+          <span class="inline-block bg-amber-100 text-amber-900 border border-amber-400 text-xs font-black px-3.5 py-1 rounded-full mb-2">
+            出發前準備 • 限選 3 樣隨身裝備
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#4a2e1b]">🎒 整理你的探險背包</h2>
+          <p class="text-xs sm:text-sm text-gray-700 mt-1">
+            背包空間有限，請與組員討論後選出 <strong>3 樣</strong>最實用的物品帶進樹屋！
+          </p>
+        </div>
+
+        <div id="bag-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5"></div>
+
+        <div class="bg-[#efe4ce] border-2 border-[#8c5a2b] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm">
+            <span class="font-black text-[#4a2e1b]">目前已裝入背包：</span>
+            <span id="bag-selected-summary" class="font-bold text-[#2d5a3c]">尚未選擇任何物品（0 / 3）</span>
+          </div>
+          <button type="button" onclick="confirmBagAndStartCh1()" class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-[#2d5a3c] to-[#1b3624] text-amber-200 font-black text-sm rounded-xl shadow hover:opacity-95 transition">
+            ✅ 背好背包，進入【第 1 章：進入樹林中】➡️
+          </button>
+        </div>
+      </section>
+
+      <!-- 關卡 1：第 1 章 -->
+      <section id="stage-1" class="stage-view hidden animate-fade-in">
+        <div class="text-center mb-4">
+          <span class="inline-block bg-[#2d5a3c] text-amber-200 text-xs font-black px-3.5 py-1 rounded-full mb-2">
+            第 1 章 / 全 10 章 • 原著 pp. 7–13〈進入樹林中〉
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#4a2e1b]">🌳 第 1 章：進入樹林中</h2>
+          <p class="text-xs sm:text-sm text-gray-700 mt-1">請先翻閱下方第 1 章書頁，再做出本組抉擇！</p>
+        </div>
+        <div id="flipbook-box-1" class="mb-5"></div>
+        <div id="ch1-question-box"></div>
+      </section>
+
+      <!-- 關卡 2：第 2 章 -->
+      <section id="stage-2" class="stage-view hidden animate-fade-in">
+        <div class="text-center mb-4">
+          <span class="inline-block bg-[#2d5a3c] text-amber-200 text-xs font-black px-3.5 py-1 rounded-full mb-2">
+            第 2 章 / 全 10 章 • 原著 pp. 14–21〈有怪物〉
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#4a2e1b]">🦖 第 2 章：有怪物</h2>
+          <p class="text-xs sm:text-sm text-gray-700 mt-1">請先翻閱下方第 2 章書頁，再做出本組抉擇！</p>
+        </div>
+        <div id="flipbook-box-2" class="mb-5"></div>
+        <div id="ch2-question-box"></div>
+      </section>
+
+      <!-- 關卡 3–10：通用章節容器 -->
+      <section id="stage-event" class="stage-view hidden animate-fade-in"></section>
+
+      <!-- 關卡 11：大結局復古像素圖卡 -->
+      <section id="stage-11" class="stage-view hidden animate-fade-in"></section>
+    </main>
+
+  </div>
+
+  <script>
+    // 教師快捷面板專屬授權碼（預設 221b 或 MTH999 皆可驗證）
+    const VALID_TEACHER_PINS = ["221b", "MTH999", "mth999"];
+
+    // 隨身背包可選裝備（共 6 樣，限選 3 樣，含暗號代碼）
+    const BAG_ITEMS = [
+      { id: "notebook", code: "N", icon: "📓", name: "筆記本與鉛筆", desc: "傑克最愛隨身攜帶的觀察記錄工具，遇到新發現就寫下來！" },
+      { id: "flashlight", code: "F", icon: "🔦", name: "小手電筒", desc: "天色變暗或走進濃密樹林時，可以用來照明找路。" },
+      { id: "magnifying", code: "M", icon: "🔍", name: "放大鏡", desc: "用來仔細觀察樹葉、恐龍腳印或草叢裡的神秘小物件。" },
+      { id: "water", code: "W", icon: "🫗", name: "水壺與餅乾", desc: "長途探險時補充水分與體力的基本補給品。" },
+      { id: "compass", code: "C", icon: "🧭", name: "指南針", desc: "在陌生的山谷裡辨認東西南北方向，防止迷路。" },
+      { id: "rope", code: "R", icon: "🪢", name: "童軍短繩", desc: "攀爬或固定物品時可能派上用場的小工具。" }
+    ];
+
+    // 全 10 章互動情境題庫：每章皆包含三大風格選項（隱藏路線與派別標籤，選定即永久鎖定）
+    // style: "jack"（傑克冷靜路線 +1J）、"annie"（安妮勇敢路線 +1A）、"panic"（慌張逃跑路線 +0）
+    const CHAPTERS_DATA = {
+      1: {
+        title: "進入樹林中",
+        icon: "🌳",
+        pages: "pp. 7–13",
+        question: "夕陽快下山了，高大橡樹頂端出現一間神祕樹屋，繩梯正垂在眼前！你會怎麼做？",
+        noteUnlocked: "📍 第 1 章筆記：在賓州蛙溪鎮最高大的橡樹頂端，發現一間垂著繩梯、堆滿書本的神秘樹屋。",
+        choices: [
+          {
+            label: "先在樹下觀察繩梯是否穩固，背好背包再小心爬上去",
+            desc: "確認安全後再登高探索，並隨時準備把樹屋裡的發現記錄下來。",
+            style: "jack",
+            feedback: "📓 你冷靜地檢查了環境與裝備，穩健地爬進樹屋，發現裡面堆滿了各式各樣的書籍！"
+          },
+          {
+            label: "毫不猶豫抓住繩梯往上爬，大聲招呼同伴一起來探險",
+            desc: "對未知的樹屋充滿好奇與熱情，第一時間就想衝上去看看裡面藏了什麼！",
+            style: "annie",
+            feedback: "🌟 你充滿勇氣與行動力，率先爬上樹屋推開窗戶，發現這裡簡直是夢幻的秘密基地！"
+          },
+          {
+            label: "覺得樹林裡怪怪的，轉身拔腿就往樹林外面跑回家",
+            desc: "天色漸暗，突然出現的陌生樹屋讓人心裡發毛，只想趕快逃離現場。",
+            style: "panic",
+            feedback: "💨 你嚇得轉身想逃，但好奇心與同伴的呼喊還是把你拉回了橡樹下，一起展開了冒險！"
+          }
+        ]
+      },
+      2: {
+        title: "有怪物",
+        icon: "🦖",
+        pages: "pp. 14–21",
+        question: "窗外竟然有一隻長著巨大翅膀的史前怪獸滑翔而過，桌上有本《恐龍大全》！接下來你會怎麼做？",
+        noteUnlocked: "📍 第 2 章筆記：樹屋裡有《恐龍大全》與《賓州樹林》；對著書本插圖許願竟讓樹屋開始旋轉！",
+        choices: [
+          {
+            label: "立刻翻開《恐龍大全》比對圖鑑，查清楚牠的名稱與習性",
+            desc: "遇到沒見過的生物先查資料求證，搞清楚牠究竟是誰。",
+            style: "jack",
+            feedback: "📚 你冷靜查出牠是白堊紀的「無齒翼龍」，並對著書本插圖感嘆「真希望親眼看看」，樹屋隨即啟動時空旋轉！"
+          },
+          {
+            label: "興奮地趴在窗邊揮手打招呼，大喊「好酷喔！真希望親眼看看牠！」",
+            desc: "一點也不害怕窗外的巨獸，反而熱情地想跟牠交朋友！",
+            style: "annie",
+            feedback: "✨ 你的熱情願望啟動了神奇樹屋的魔法，狂風大作，樹屋帶著你們穿越時空飛向白堊紀！"
+          },
+          {
+            label: "嚇得抱頭蹲在角落發抖，緊閉雙眼大喊「救命啊！有吃人怪物！」",
+            desc: "看見會飛的史前巨獸實在太驚嚇了，只想躲在角落什麼都不敢看。",
+            style: "panic",
+            feedback: "🌪️ 雖然你嚇得蹲在角落，但樹屋已經在狂風中高速旋轉，把你們帶到了六千五百萬年前！"
+          }
+        ]
+      },
+      3: {
+        title: "身在何處？",
+        icon: "🌋",
+        pages: "pp. 22–26",
+        question: "樹屋停下來後，窗外變成了六千五百萬年前的白堊紀山谷！這時最先應該做什麼？",
+        noteUnlocked: "📍 第 3 章筆記：穿越時空來到大約 6,500 萬年前的白堊紀！樹下站著一隻真實的無齒翼龍。",
+        choices: [
+          {
+            label: "先翻閱書本確認所處年代，並找出《賓州樹林》當作返家關鍵",
+            desc: "冷靜分析目前處境，先確保自己知道怎麼回家再行動。",
+            style: "jack",
+            feedback: "🧠 你迅速查出這裡是白堊紀時期，並記住只要對著《賓州樹林》許願就能回家！"
+          },
+          {
+            label: "探出窗戶觀察樹下的無齒翼龍，準備爬下繩梯近距離看看牠",
+            desc: "既然都來到史前時代了，當然要親自下去看看真正的恐龍！",
+            style: "annie",
+            feedback: "🦅 你鼓起勇氣觀察樹下的無齒翼龍，發現牠其實正安靜地站在蕨類叢旁看著你們！"
+          },
+          {
+            label: "在樹屋裡慌張地亂翻書本，大聲喊叫希望能有人聽見",
+            desc: "突然離開熟悉的家鄉，緊張得手忙腳亂、不知如何是好。",
+            style: "panic",
+            feedback: "⚠️ 在史前山谷大聲喊叫很容易引來附近恐龍的注意，深呼吸冷靜下來才能找到回家的線索！"
+          }
+        ]
+      },
+      4: {
+        title: "無齒翼龍亨利",
+        icon: "🦅",
+        pages: "pp. 27–33",
+        question: "來到樹下後，真正的無齒翼龍就站在眼前！你會如何與這隻史前生物互動？",
+        noteUnlocked: "📍 第 4 章筆記：無齒翼龍「亨利」沒有牙齒、皮膚像柔軟的舊皮夾克，頭頂有長長的骨質頭冠。",
+        choices: [
+          {
+            label: "先確認牠沒有牙齒且只吃魚後，保持安全距離拿出筆記本寫下觀察紀錄",
+            desc: "用科學觀察的態度記錄牠的皮膚質感、頭冠形狀與行為特徵。",
+            style: "jack",
+            feedback: "📓 你細心記錄下「皮膚像柔軟的舊皮夾克、無牙齒、頭冠像大槌子」，完成了珍貴的第一手恐龍筆記！"
+          },
+          {
+            label: "溫柔地伸出手輕撫牠的頭冠，並幫牠取一個親切的名字「亨利」",
+            desc: "用真誠與善意對待動物，相信牠能感受到你的友善。",
+            style: "annie",
+            feedback: "💖 你的溫柔打動了無齒翼龍亨利，牠乖巧地讓你撫摸，成了你們在白堊紀最忠實的好朋友！"
+          },
+          {
+            label: "嚇得往後跌坐在地上，雙手亂揮想把牠趕走",
+            desc: "近距離看到這麼大的飛行爬蟲類，緊張得直往後退。",
+            style: "panic",
+            feedback: "💦 幸好無齒翼龍亨利性格十分溫馴，並沒有被你的大動作激怒，只是歪著頭看著你們。"
+          }
+        ]
+      },
+      5: {
+        title: "草叢裡的金光",
+        icon: "🏅",
+        pages: "pp. 34–41",
+        question: "山丘上出現一隻巨大的三角龍，撤退時草叢裡還閃出一枚刻著「M」字的金色徽章！你會怎麼做？",
+        noteUnlocked: "📍 第 5 章筆記：三角龍是草食性恐龍；草叢裡撿到刻著花體字母「M」的神秘金色徽章。",
+        choices: [
+          {
+            label: "查書確認三角龍是草食性後安靜繞開，並把「M」字徽章收進口袋當線索",
+            desc: "不打擾大型草食恐龍進食，同時妥善保存可能與樹屋主人有關的證物。",
+            style: "jack",
+            feedback: "✨ 你冷靜避開三角龍並收好「M」字金色徽章，這枚沉甸甸的徽章成了揭開樹屋祕密的關鍵！"
+          },
+          {
+            label: "蹲在草叢邊微笑看著三角龍吃葉子，順手撿起閃閃發亮的「M」字徽章",
+            desc: "欣賞完帥氣的三角龍後，開心地把草叢裡的神秘寶物撿起來研究。",
+            style: "annie",
+            feedback: "🏅 你帶著滿滿的好奇心收下「M」字徽章，相信這一定是樹屋神祕主人留下的重要記號！"
+          },
+          {
+            label: "看到三隻尖角嚇得丟下東西就跑，差點忘記草叢裡的金光",
+            desc: "三角龍體型太龐大了，只想立刻逃離山丘越遠越好。",
+            style: "panic",
+            feedback: "🏃 慌忙逃跑時差點錯過重要線索，幸好回頭時還是把刻著「M」字的金色徽章撿了起來！"
+          }
+        ]
+      },
+      6: {
+        title: "恐龍谷",
+        icon: "🥚",
+        pages: "pp. 42–48",
+        question: "山谷裡有好多圓形泥巴恐龍巢穴，一隻巨大的鴨嘴龍媽媽突然怒吼衝過來！該怎麼應對？",
+        noteUnlocked: "📍 第 6 章筆記：鴨嘴龍會築泥巴巢穴照顧寶寶；遇見大型恐龍時趴低身軀、緩慢後退最安全。",
+        choices: [
+          {
+            label: "立刻想起書上知識，趴低身軀展現沒有敵意，並緩慢往後退離巢穴",
+            desc: "冷靜判斷鴨嘴龍只是為了保護寶寶，用示弱姿勢化解危機。",
+            style: "jack",
+            feedback: "🦕 教科書等級的冷靜判斷！鴨嘴龍媽媽確認你們沒有惡意後，便安靜地回到巢穴照顧寶寶了！"
+          },
+          {
+            label: "趴低身子並模仿恐龍寶寶發出溫柔的呼嚕聲，向恐龍媽媽表達善意",
+            desc: "用同理心安撫護子心切的恐龍媽媽，讓牠知道你們不會傷害小恐龍。",
+            style: "annie",
+            feedback: "💛 你的溫柔呼嚕聲真的安撫了鴨嘴龍媽媽，牠低頭輕嗅了一下便轉身走回巢穴！"
+          },
+          {
+            label: "嚇得轉身尖叫拔腿狂奔，邊跑邊大喊救命",
+            desc: "面對衝過來的巨型恐龍，本能地轉身全速逃跑。",
+            style: "panic",
+            feedback: "⚠️ 轉身狂奔差點引來追擊，幸好最後及時趴低身子才讓鴨嘴龍媽媽停下腳步！"
+          }
+        ]
+      },
+      7: {
+        title: "隨時準備",
+        icon: "🦖",
+        pages: "pp. 49–53",
+        question: "拿回遺忘在山坡上的背包時，地面劇烈震動，滿嘴尖牙的暴龍出現了！此刻該怎麼辦？",
+        noteUnlocked: "📍 第 7 章筆記：暴龍（霸王龍）是白堊紀最兇猛的肉食性恐龍，擁有巨大的頭顱與鋸齒狀尖牙。",
+        choices: [
+          {
+            label: "緊抓背包計算最短路線，全速衝向大橡樹爬上繩梯並拉起梯子",
+            desc: "在危機中保持方向感，迅速撤退到暴龍搆不到的高處樹屋。",
+            style: "jack",
+            feedback: "💨 你冷靜鎖定大橡樹方向全速衝刺，在暴龍追上前一秒成功爬進樹屋！"
+          },
+          {
+            label: "快步奔向大橡樹並向樹下的無齒翼龍亨利招手，互相照應撤退",
+            desc: "緊急撤離的同時，也不忘確認同伴與動物朋友亨利的安危。",
+            style: "annie",
+            feedback: "🦅 你順利爬回樹屋，同時也注意到無齒翼龍亨利正在樹下盤旋準備幫忙！"
+          },
+          {
+            label: "雙腿發軟差點跌倒，驚慌失措地抱著頭原地大叫",
+            desc: "暴龍的吼聲震耳欲聾，嚇得腦袋一片空白。",
+            style: "panic",
+            feedback: "😱 驚慌差點讓你失去逃生時機，幸好求生本能讓你抓緊背包拼命跑回了橡樹下！"
+          }
+        ]
+      },
+      8: {
+        title: "一個巨大的影子",
+        icon: "🌑",
+        pages: "pp. 54–59",
+        question: "暴龍守在大橡樹下不肯離開，地上投射出巨大的恐龍影子，回樹屋的路被擋住了！該怎麼辦？",
+        noteUnlocked: "📍 第 8 章筆記：暴龍守在樹下阻擋去路，而無齒翼龍亨利在附近盤旋，成為唯一的空中救援希望。",
+        choices: [
+          {
+            label: "評估飛行承重與路線後，決定借助無齒翼龍亨利的飛行能力繞過暴龍",
+            desc: "冷靜分析地面已被封鎖，空中飛行是唯一能安全返回樹屋的策略。",
+            style: "jack",
+            feedback: "🧠 你理性評估了可行性，決定信任無齒翼龍亨利展開這場空中突圍行動！"
+          },
+          {
+            label: "輕聲呼喚好朋友亨利飛過來，相信牠一定會載我們安全飛越暴龍頭頂",
+            desc: "憑著先前建立的深厚信任，大膽請亨利伸出援手！",
+            style: "annie",
+            feedback: "🦅 亨利聽懂了你的呼喚，展翅飛過來俯下身子，準備載你們飛上白堊紀天空！"
+          },
+          {
+            label: "躲在蕨類叢後面瑟瑟發抖，擔心得完全不敢想辦法",
+            desc: "暴龍的巨大影子籠罩著地面，嚇得一動也不敢動。",
+            style: "panic",
+            feedback: "🌑 躲在草叢裡終究不是辦法，最後還是得鼓起勇氣借助亨利的翅膀才能脫險！"
+          }
+        ]
+      },
+      9: {
+        title: "神奇的飛行",
+        icon: "🌤️",
+        pages: "pp. 60–65",
+        question: "乘著亨利平安飛回樹屋後，終於在書堆裡找到了《賓州樹林》！接下來要怎麼回家？",
+        noteUnlocked: "📍 第 9 章筆記：乘著無齒翼龍飛越白堊紀天空；指著《賓州樹林》的照片許願即可啟動返家魔法。",
+        choices: [
+          {
+            label: "確認書頁上的蛙溪鎮照片，清清楚楚指著圖片許願「我希望我們能回到蛙溪鎮！」",
+            desc: "按照樹屋魔法的運作規則，精準鎖定目的地並許下明確願望。",
+            style: "jack",
+            feedback: "🌪️ 魔法精準啟動！樹屋在狂風中高速旋轉，帶著你們穩穩穿越時空返航！"
+          },
+          {
+            label: "向窗外的亨利揮手道謝再見，隨即指著家鄉照片大聲許願回家",
+            desc: "離開前不忘向救命恩人亨利道別，帶著滿滿感動踏上歸途。",
+            style: "annie",
+            feedback: "✨ 亨利在窗外鳴叫一聲彷彿在祝福你們，樹屋隨即旋轉起來帶你們平安回家！"
+          },
+          {
+            label: "手忙腳亂抓起書本亂喊一通，生怕暴龍下一秒就爬上樹來",
+            desc: "心急如焚只想趕快離開，慌慌張張地對著書本大喊。",
+            style: "panic",
+            feedback: "💨 雖然緊張得手心冒汗，但手指正好按在《賓州樹林》的照片上，樹屋終於啟動返家魔法！"
+          }
+        ]
+      },
+      10: {
+        title: "回到家了",
+        icon: "🏡",
+        pages: "pp. 66–71",
+        question: "回到賓州蛙溪鎮後，發現現實世界連一分鐘都沒過去！面對樹屋與「M」字徽章，你會怎麼做？",
+        noteUnlocked: "📍 第 10 章筆記：穿越時空後現實世界時間幾乎未流逝；傑克與安妮約定保守秘密，繼續尋找神秘主人「M」。",
+        choices: [
+          {
+            label: "把觀察筆記與「M」字徽章妥善收好，約定明天再來研究神祕主人的身分",
+            desc: "整理這趟時空冒險的所有線索，準備用推理與閱讀解開「M」之謎。",
+            style: "jack",
+            feedback: "🏆 圓滿大結局！你把「M」字徽章與探險筆記珍藏起來，為下一場神奇樹屋解謎做好萬全準備！"
+          },
+          {
+            label: "與同伴擊掌約定保守這個最棒的秘密，期待明天再一起回來探險",
+            desc: "把神奇樹屋當成彼此最珍貴的秘密基地，開心地跑回家吃晚飯。",
+            style: "annie",
+            feedback: "🌟 圓滿大結局！你們約定好守護神奇樹屋的秘密，並肩跑回家迎接溫暖的晚餐！"
+          },
+          {
+            label: "覺得剛才實在太驚險了，頭也不回地衝回家再也不敢提起",
+            desc: "被暴龍追趕的畫面還歷歷在目，只想趕快回家壓壓驚。",
+            style: "panic",
+            feedback: "🏡 平安回到家真是太好了！不過口袋裡那枚刻著「M」的金色徽章，正提醒著你們這一切都是真實的！"
+          }
+        ]
+      }
+    };
+
+    // 核心應用程式狀態
+    const appState = {
+      currentStage: 0,
+      maxUnlockedStage: 0,
+      selectedBag: [],
+      eventChoices: {
+        1: null, 2: null, 3: null, 4: null, 5: null,
+        6: null, 7: null, 8: null, 9: null, 10: null
+      }
+    };
+
+    // ==========================================
+    // 樹屋暗號即時計算與同步更新
+    // ==========================================
+    function calculateAdventureStats() {
+      let jackPts = 0;
+      let anniePts = 0;
+      let panicPts = 0;
+
+      for (let ch = 1; ch <= 10; ch++) {
+        const chosenIdx = appState.eventChoices[ch];
+        if (chosenIdx !== null && CHAPTERS_DATA[ch]) {
+          const style = CHAPTERS_DATA[ch].choices[chosenIdx]?.style;
+          if (style === "jack") jackPts++;
+          else if (style === "annie") anniePts++;
+          else if (style === "panic") panicPts++;
+        }
+      }
+
+      const bagCodes = appState.selectedBag.length > 0
+        ? appState.selectedBag
+            .map(id => BAG_ITEMS.find(x => x.id === id)?.code || "")
+            .sort()
+            .join("")
+        : "NONE";
+
+      const stageTag = appState.currentStage === 11 ? "END" : appState.currentStage;
+      const treehouseCode = `S${stageTag}-${bagCodes}-J${jackPts}A${anniePts}`;
+
+      return { jackPts, anniePts, panicPts, bagCodes, treehouseCode };
+    }
+
+    function updateTreehouseCodeUI() {
+      const { treehouseCode } = calculateAdventureStats();
+      const el = document.getElementById("treehouse-code-text");
+      if (el) el.innerText = treehouseCode;
+    }
+
+    // ==========================================
+    // 視圖切換與進度導覽控制
+    // ==========================================
+    function goToWelcome() {
+      document.getElementById("adventure-workspace")?.classList.add("hidden");
+      document.getElementById("welcome-view")?.classList.remove("hidden");
+      updateTreehouseCodeUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startAdventure() {
+      document.getElementById("welcome-view")?.classList.add("hidden");
+      document.getElementById("adventure-workspace")?.classList.remove("hidden");
+      goToStage(0);
+    }
+
+    function syncAllStepperButtons() {
+      const nav = document.getElementById("stepper-nav");
+      if (!nav) return;
+
+      const steps = [
+        { num: 0, label: "🎒 背包" },
+        { num: 1, label: "第 1 章" },
+        { num: 2, label: "第 2 章" },
+        { num: 3, label: "第 3 章" },
+        { num: 4, label: "第 4 章" },
+        { num: 5, label: "第 5 章" },
+        { num: 6, label: "第 6 章" },
+        { num: 7, label: "第 7 章" },
+        { num: 8, label: "第 8 章" },
+        { num: 9, label: "第 9 章" },
+        { num: 10, label: "第 10 章" },
+        { num: 11, label: "🏆 結局" }
+      ];
+
+      nav.innerHTML = steps.map(step => {
+        const isUnlocked = step.num <= appState.maxUnlockedStage;
+        const isActive = step.num === appState.currentStage;
+        let cls = "step-btn py-2 px-1.5 rounded-xl font-bold text-xs border border-[#c5b393] text-center ";
+        if (isActive) cls += "active ";
+        else if (isUnlocked) cls += "unlocked ";
+        else cls += "locked ";
+
+        const prefix = isUnlocked ? "" : "🔒 ";
+        return `<button type="button" onclick="goToStage(${step.num})" class="${cls}">${prefix}${step.label}</button>`;
+      }).join("");
+    }
+
+    function goToStage(stageNum) {
+      if (stageNum > appState.maxUnlockedStage) {
+        const msg = stageNum === 1
+          ? "請先在「🎒 出發背包抉擇」挑滿 3 樣隨身裝備，才能出發進入第 1 章喔！"
+          : "請先完成目前章節的閱讀與抉擇，才能解鎖下一章喔！";
+        showInfoModal("🔒", "關卡尚未解鎖", msg);
+        return;
+      }
+
+      appState.currentStage = stageNum;
+      syncAllStepperButtons();
+      updateTreehouseCodeUI();
+
+      document.querySelectorAll(".stage-view").forEach(el => el.classList.add("hidden"));
+
+      if (stageNum === 0) {
+        renderBagGrid();
+        document.getElementById("stage-0")?.classList.remove("hidden");
+      } else if (stageNum === 1) {
+        renderChapterFlipbook(1, "flipbook-box-1");
+        renderInlineChapterQuestion(1, "ch1-question-box");
+        document.getElementById("stage-1")?.classList.remove("hidden");
+      } else if (stageNum === 2) {
+        renderChapterFlipbook(2, "flipbook-box-2");
+        renderInlineChapterQuestion(2, "ch2-question-box");
+        document.getElementById("stage-2")?.classList.remove("hidden");
+      } else if (stageNum >= 3 && stageNum <= 10) {
+        renderEventStage(stageNum);
+        document.getElementById("stage-event")?.classList.remove("hidden");
+      } else if (stageNum === 11) {
+        renderFinaleStage();
+        document.getElementById("stage-11")?.classList.remove("hidden");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function unlockAndMoveTo(nextStage) {
+      if (nextStage > appState.maxUnlockedStage) {
+        appState.maxUnlockedStage = nextStage;
+      }
+      goToStage(nextStage);
+    }
+
+    // ==========================================
+    // 階段 0：出發背包抉擇渲染與互動邏輯
+    // ==========================================
+    function renderBagGrid() {
+      const grid = document.getElementById("bag-grid");
+      if (!grid) return;
+
+      grid.innerHTML = BAG_ITEMS.map(item => {
+        const isSelected = appState.selectedBag.includes(item.id);
+        return `
+          <button type="button" onclick="toggleBagItem('${item.id}')"
+            class="bag-item-card p-4 rounded-2xl border-2 text-left flex flex-col justify-between ${isSelected ? "selected" : "bg-white border-[#c5b393] hover:bg-amber-50"}">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-2xl">${item.icon}</span>
+                <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${isSelected ? "bg-[#2d5a3c] text-amber-200" : "bg-stone-100 text-stone-600"}">
+                  ${isSelected ? "✓ 已放入背包" : "+ 點擊選擇"}
+                </span>
+              </div>
+              <div class="font-black text-base text-[#2c1a0e] mb-1">${item.name}</div>
+              <p class="text-xs text-gray-600 leading-relaxed">${item.desc}</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      updateBagSummaryUI();
+      updateTreehouseCodeUI();
+    }
+
+    function toggleBagItem(itemId) {
+      const idx = appState.selectedBag.indexOf(itemId);
+      if (idx >= 0) {
+        appState.selectedBag.splice(idx, 1);
+      } else {
+        if (appState.selectedBag.length >= 3) {
+          showInfoModal("🎒", "背包已經滿囉！", "背包空間最多只能裝 3 樣隨身物品，請先取消其中 1 樣再重新挑選。");
+          return;
+        }
+        appState.selectedBag.push(itemId);
+      }
+      renderBagGrid();
+    }
+
+    function updateBagSummaryUI() {
+      const count = appState.selectedBag.length;
+      const badge = document.getElementById("header-bag-count");
+      if (badge) badge.innerText = `${count}/3`;
+
+      const summaryEl = document.getElementById("bag-selected-summary");
+      if (summaryEl) {
+        if (count === 0) {
+          summaryEl.innerText = "尚未選擇任何物品（0 / 3）";
+        } else {
+          const names = appState.selectedBag
+            .map(id => BAG_ITEMS.find(x => x.id === id)?.name)
+            .filter(Boolean)
+            .join("、");
+          summaryEl.innerText = `${names}（${count} / 3）`;
+        }
+      }
+    }
+
+    function confirmBagAndStartCh1() {
+      if (appState.selectedBag.length < 3) {
+        showInfoModal("🎒", "裝備還沒挑滿喔！", `目前只選了 ${appState.selectedBag.length} 樣物品，請挑滿 3 樣隨身裝備再出發吧！`);
+        return;
+      }
+      unlockAndMoveTo(1);
+    }
+
+    // ==========================================
+    // 全 10 章原著逐頁閱讀資料庫（支援本地圖檔 + 精緻故事卡片備援）
+    // ==========================================
+    const CHAPTER_PAGES = {
+      1: [
+        { baseName: "7", label: "第 7 頁", text: "【第 1 章：進入樹林中】\n「救命啊！有怪物！」安妮大叫。八歲半的哥哥傑克推了推眼鏡，看著七歲的妹妹安妮跑進賓州蛙溪鎮的樹林裡。" },
+        { baseName: "8", label: "第 8 頁", text: "太陽快下山了，媽媽叫他們該回家吃晚飯。傑克背好裝著筆記本和鉛筆的背包，跟著安妮走進涼爽安靜的樹林。" },
+        { baseName: "9", label: "第 9 頁", text: "安妮突然停在一棵全樹林最高大的橡樹下，指著樹梢大喊：「傑克，快看！樹頂上有一間樹屋！」" },
+        { baseName: "10", label: "第 10 頁", text: "一條長長的繩梯垂在樹幹旁。安妮不顧傑克的勸阻，興奮地抓住繩梯往上爬，傑克在樹下確認安全後也背著背包跟了上去。" },
+        { baseName: "11", label: "第 11 頁", text: "樹屋裡面到處都是書！有的書很舊、書皮都破了，有的書卻很新。地板上還散落著好幾本翻開的書。" },
+        { baseName: "12", label: "第 12 頁", text: "傑克拿起一本《賓州樹林》，安妮則翻開一本封面畫著城堡的書，兩人驚訝地討論這間神祕樹屋究竟是誰蓋的。" },
+        { baseName: "13", label: "第 13 頁", text: "傑克被一本寫著《恐龍大全》的書吸引住了，他翻開書頁，裡面印著各種巨大的史前恐龍插圖。" }
+      ],
+      2: [
+        { baseName: "14", label: "第 14 頁", text: "【第 2 章：有怪物】\n傑克翻到無齒翼龍那一頁，書上寫著這種飛行爬蟲類生活在白堊紀時期，頭頂有長長的骨質頭冠。" },
+        { baseName: "15", label: "第 15 頁", text: "就在這時，窗外傳來一聲尖叫！安妮趴在窗邊大喊：「傑克，快來看！真的有一隻怪物飛過來了！」" },
+        { baseName: "16", label: "第 16 頁", text: "傑克探頭一看，一隻長著巨大翅膀、滑翔起來像滑翔機一樣的史前怪獸，正盤旋在橡樹上空！" },
+        { baseName: "17", label: "第 17 頁", text: "「這不可能！牠們在六千五百萬年前就滅絕了！」傑克不敢相信自己的眼睛，低頭看著書上的插圖。" },
+        { baseName: "18", label: "第 18 頁", text: "傑克指著《恐龍大全》裡的無齒翼龍插圖，忍不住說：「真希望我能親眼看看牠！」" },
+        { baseName: "19", label: "第 19 頁", text: "話音剛落，樹林裡的風突然呼呼大作，樹葉劇烈搖晃，樹屋竟然開始慢慢旋轉起來！" },
+        { baseName: "20", label: "第 20 頁", text: "樹屋越轉越快、越轉越快！傑克和安妮緊緊抱在一起閉上眼睛，狂風在窗外怒吼。" },
+        { baseName: "21", label: "第 21 頁", text: "接著——一切突然完全靜止了。樹屋停了下來，窗外傳來陣陣奇特的鳥鳴與史前山谷的氣息。" }
+      ],
+      3: [
+        { baseName: "22", label: "第 22 頁", text: "【第 3 章：身在何處？】\n傑克和安妮小心翼翼地探出窗戶，發現蛙溪鎮的樹林不見了，眼前是一片長滿巨大蕨類與蘇鐵的陌生山谷！" },
+        { baseName: "23", label: "第 23 頁", text: "遠處還有幾座冒著白煙的火山。而就在大橡樹的樹幹底下，竟然站著剛才那隻巨大的無齒翼龍！" },
+        { baseName: "24", label: "第 24 頁", text: "傑克立刻翻開《恐龍大全》確認，原來書本把他們帶到了六千五百萬年前的白堊紀！他也趕緊找出《賓州樹林》，記住這本書可能是回家的關鍵。" },
+        { baseName: "25", label: "第 25 頁", text: "安妮看著樹下安靜站立的無齒翼龍，覺得牠一點也不兇惡，決定要爬下繩梯去跟牠做朋友。" },
+        { baseName: "26", label: "第 26 頁", text: "傑克雖然有點緊張，但為了保護妹妹並親自觀察恐龍，也背好背包跟著爬下了繩梯。" }
+      ],
+      4: [
+        { baseName: "27", label: "第 27 頁", text: "【第 4 章：無齒翼龍亨利】\n安妮一步步靠近無齒翼龍，輕聲對牠說話。無齒翼龍只是安靜地站在那裡，歪著頭看著安妮。" },
+        { baseName: "28", label: "第 28 頁", text: "安妮伸出手輕輕撫摸牠的頭冠，發現牠的皮膚摸起來像柔軟的舊皮夾克，一點也不冰冷可怕！" },
+        { baseName: "29", label: "第 29 頁", text: "安妮幫牠取名叫「亨利」，並招呼傑克也過來摸摸看。傑克先查書確認無齒翼龍沒有牙齒、只吃魚和昆蟲。" },
+        { baseName: "30", label: "第 30 頁", text: "傑克走上前摸了摸亨利，隨即拿出筆記本與鉛筆，認真寫下：「皮膚像舊皮夾克、沒有牙齒、頭冠像大槌子。」" },
+        { baseName: "31", label: "第 31 頁", text: "突然，安妮指著山丘頂端驚呼：「傑克，快看那邊！」一隻體型龐大的恐龍正緩緩走上山坡。" },
+        { baseName: "32", label: "第 32 頁", text: "那隻恐龍頭上有三隻尖銳的長角，脖子後面還有像盾牌一樣的骨質頭盾——是一隻巨大的三角龍！" },
+        { baseName: "33", label: "第 33 頁", text: "傑克趕緊翻開書本，查出三角龍雖然看起來很威武，但其實是只吃植物的溫馴草食性恐龍。" }
+      ],
+      5: [
+        { baseName: "34", label: "第 34 頁", text: "【第 5 章：草叢裡的金光】\n傑克寫完三角龍的觀察筆記後，和安妮決定不要打擾牠進食，靜靜地往山坡下撤退。" },
+        { baseName: "35", label: "第 35 頁", text: "就在傑克低頭走過蕨類叢時，草叢裡突然閃出一道耀眼的金色光芒！" },
+        { baseName: "36", label: "第 36 頁", text: "傑克撥開葉子一看，竟然是一枚沉甸甸的圓形金色徽章，上面刻著一個華麗的花體字母「M」！這枚徽章一定和神祕的樹屋主人有關。" }
+      ],
+      6: [
+        { baseName: "42", label: "第 42 頁", text: "【第 6 章：恐龍谷】\n收好「M」字金色徽章後，安妮跑到山谷另一側，發現地上有好多圓形的泥巴恐龍巢穴，裡面還躺著剛孵出來的小恐龍！" },
+        { baseName: "45", label: "第 45 頁", text: "突然，一隻巨大的鴨嘴龍媽媽發出低沉的怒吼衝了過來，以為他們要傷害恐龍寶寶！傑克立刻想起書上說的：趴低身軀、緩慢後退表示沒有敵意，成功化解危機！" }
+      ],
+      7: [
+        { baseName: "49", label: "第 7 章", text: "【第 7 章：隨時準備】\n脫離鴨嘴龍巢穴後，傑克發現自己把裝著筆記本和書的背包遺忘在剛才的山坡上了！他趕緊跑回去拿背包。" },
+        { baseName: "52", label: "第 52 頁", text: "剛抓起背包，大地突然劇烈震動起來！一隻張著血盆大口、滿嘴鋸齒狀尖牙的巨大暴龍出現在山谷裡，傑克拔腿就往大橡樹狂奔！" }
+      ],
+      8: [
+        { baseName: "54", label: "第 8 章", text: "【第 8 章：一個巨大的影子】\n暴龍大步追到大橡樹下，地上投射出一片巨大的恐龍影子，正好擋住了爬回樹屋的去路！" },
+        { baseName: "58", label: "第 58 頁", text: "進退兩難之際，安妮看見無齒翼龍亨利就在附近盤旋，大聲呼喚亨利飛過來，準備借用亨利的飛行能力飛越暴龍頭頂！" }
+      ],
+      9: [
+        { baseName: "60", label: "第 9 章", text: "【第 9 章：神奇的飛行】\n無齒翼龍亨利真的俯下身子載著傑克飛上白堊紀的天空，成功繞過暴龍平安降落在樹屋窗邊！" },
+        { baseName: "64", label: "第 64 頁", text: "兩人進到樹屋後立刻翻出《賓州樹林》，指著家鄉蛙溪鎮的照片大聲許願：「我希望我們能回到蛙溪鎮！」樹屋隨即在狂風中高速旋轉起來。" }
+      ],
+      10: [
+        { baseName: "66", label: "第 10 章", text: "【第 10 章：回到家了】\n樹屋穩穩停在賓州蛙溪鎮的橡樹頂端，窗外夕陽的位置竟然跟出發前一模一樣，現實世界連一分鐘都沒過去！" },
+        { baseName: "70", label: "第 70 頁", text: "傑克把觀察筆記與「M」字金色徽章妥善收進背包，和安妮約定保守神奇樹屋的秘密，明天再一起回來解開神祕主人「M」的身分之謎！" }
+      ]
+    };
+
+    const chapterPageIndex = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 };
+    const resolvedBookImgSrc = {};
+    let activeZoomChapter = null;
+    let isZoomDetailMode = false;
+
+    function handlePageImgLoad(imgEl, baseName) {
+      const src = imgEl.getAttribute("src");
+      if (src) resolvedBookImgSrc[baseName] = src;
+    }
+
+    function handlePageImgError(imgEl, baseName, fallbackText) {
+      const exts = [".jpg", ".png", ".jpeg", ".JPG", ".PNG"];
+      const step = parseInt(imgEl.dataset.tryStep || "0", 10) + 1;
+      if (step < exts.length) {
+        imgEl.dataset.tryStep = String(step);
+        imgEl.src = `${baseName}${exts[step]}`;
+        return;
+      }
+
+      const formatted = (fallbackText || "")
+        .replace(/\\n/g, "\n")
+        .split("\n")
+        .map(line => `<p class="mb-2.5">${line}</p>`)
+        .join("");
+
+      const box = document.createElement("div");
+      box.className = "w-full max-w-xl mx-auto p-6 sm:p-8 bg-[#fdf8ee] border-2 border-dashed border-[#8c5a2b] rounded-xl text-left text-gray-800 leading-relaxed shadow-inner";
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#d1c1a3] pb-2 mb-3">
+          <span class="text-xs font-black text-[#4a2e1b] bg-amber-100 px-2.5 py-1 rounded">📖 原著故事閱讀卡（第 ${baseName} 頁）</span>
+          <span class="text-[11px] text-gray-500">神奇樹屋 1：恐龍谷大冒險</span>
+        </div>
+        <div class="text-sm sm:text-base font-medium">${formatted}</div>
+      `;
+      if (imgEl.parentNode) imgEl.parentNode.replaceChild(box, imgEl);
+    }
+
+    function renderChapterFlipbook(chNum, targetBoxId) {
+      const container = document.getElementById(targetBoxId);
+      const pages = CHAPTER_PAGES[chNum];
+      if (!container || !pages) return;
+
+      const idx = chapterPageIndex[chNum] || 0;
+      const total = pages.length;
+      const item = pages[idx];
+      const initialSrc = resolvedBookImgSrc[item.baseName] || `${item.baseName}.jpg`;
+      const safeFallback = item.text.replace(/"/g, "&quot;").replace(/\n/g, "\\n");
+
+      const pills = pages.map((p, i) => {
+        const cls = i === idx
+          ? "bg-amber-400 text-[#2c1a0e] font-black border-amber-500 shadow-sm"
+          : "bg-white/85 hover:bg-amber-100 text-[#4a2e1b] border-[#c5b393]";
+        return `<button type="button" onclick="jumpChapterPage(${chNum}, '${targetBoxId}', ${i})" class="px-2 py-0.5 rounded text-[11px] border transition ${cls}">p.${p.baseName}</button>`;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="book-cover rounded-2xl p-3 sm:p-4 text-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+            <div>
+              <h4 class="font-black text-amber-300 text-sm sm:text-base">📖 第 ${chNum} 章原著書頁閱讀器</h4>
+              <p class="text-xs text-amber-100/85">目前檢視：<strong>${item.label}</strong>（${idx + 1} / ${total}）</p>
+            </div>
+            <button type="button" onclick="openZoomModal(${chNum})" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-[#2c1a0e] font-black rounded-xl text-xs shadow transition">
+              🔍 放大閱讀
+            </button>
+          </div>
+
+          <div class="book-stage">
+            <div class="book-paper rounded-xl p-3 sm:p-5 min-h-[220px] flex items-center justify-center overflow-hidden select-none">
+              <img src="${initialSrc}" alt="${item.label}" data-try-step="0"
+                onclick="openZoomModal(${chNum})"
+                onload="handlePageImgLoad(this, '${item.baseName}')"
+                onerror="handlePageImgError(this, '${item.baseName}', '${safeFallback}')"
+                class="max-h-[420px] w-auto max-w-full object-contain mx-auto rounded shadow cursor-zoom-in">
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="flipChapterPage(${chNum}, '${targetBoxId}', -1)" ${idx === 0 ? "disabled" : ""}
+                class="px-3.5 py-1.5 rounded-lg font-bold text-xs transition ${idx === 0 ? "bg-white/10 text-white/40 cursor-not-allowed" : "bg-amber-100 hover:bg-amber-200 text-[#4a2e1b]"}">
+                ◀ 上一頁
+              </button>
+              <button type="button" onclick="flipChapterPage(${chNum}, '${targetBoxId}', 1)" ${idx === total - 1 ? "disabled" : ""}
+                class="px-3.5 py-1.5 rounded-lg font-bold text-xs transition ${idx === total - 1 ? "bg-white/10 text-white/40 cursor-not-allowed" : "bg-amber-100 hover:bg-amber-200 text-[#4a2e1b]"}">
+                下一頁 ▶
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1">${pills}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function flipChapterPage(chNum, targetBoxId, delta) {
+      const pages = CHAPTER_PAGES[chNum];
+      if (!pages) return;
+      const next = (chapterPageIndex[chNum] || 0) + delta;
+      if (next < 0 || next >= pages.length) return;
+      chapterPageIndex[chNum] = next;
+      renderChapterFlipbook(chNum, targetBoxId);
+    }
+
+    function jumpChapterPage(chNum, targetBoxId, targetIdx) {
+      chapterPageIndex[chNum] = targetIdx;
+      renderChapterFlipbook(chNum, targetBoxId);
+    }
+
+    function openZoomModal(chNum) {
+      activeZoomChapter = chNum;
+      isZoomDetailMode = false;
+      updateZoomModal();
+      document.getElementById("zoom-modal")?.classList.remove("hidden");
+    }
+
+    function closeZoomModal() {
+      document.getElementById("zoom-modal")?.classList.add("hidden");
+      activeZoomChapter = null;
+    }
+
+    function toggleZoomDetailMode() {
+      isZoomDetailMode = !isZoomDetailMode;
+      updateZoomModal();
+    }
+
+    function flipZoomPage(delta) {
+      if (!activeZoomChapter) return;
+      const boxId = activeZoomChapter === 1 ? "flipbook-box-1" : activeZoomChapter === 2 ? "flipbook-box-2" : "event-flipbook-box";
+      flipChapterPage(activeZoomChapter, boxId, delta);
+      updateZoomModal();
+    }
+
+    function updateZoomModal() {
+      if (!activeZoomChapter) return;
+      const pages = CHAPTER_PAGES[activeZoomChapter];
+      const idx = chapterPageIndex[activeZoomChapter] || 0;
+      const item = pages[idx];
+      const initialSrc = resolvedBookImgSrc[item.baseName] || `${item.baseName}.jpg`;
+      const safeFallback = item.text.replace(/"/g, "&quot;").replace(/\n/g, "\\n");
+
+      document.getElementById("zoom-caption").innerText = `第 ${activeZoomChapter} 章 — ${item.label} (${idx + 1}/${pages.length})`;
+      document.getElementById("zoom-mode-btn").innerText = isZoomDetailMode ? "📐 完整全頁" : "🔎 特寫放大";
+
+      const imgClass = isZoomDetailMode
+        ? "w-full max-w-3xl h-auto mx-auto rounded shadow-lg cursor-zoom-out"
+        : "max-h-[78vh] w-auto max-w-full object-contain mx-auto rounded shadow-lg cursor-zoom-in";
+
+      document.getElementById("zoom-content").innerHTML = `
+        <div class="min-h-full w-full flex flex-col justify-center items-center">
+          <img src="${initialSrc}" alt="${item.label}" data-try-step="0"
+            onclick="toggleZoomDetailMode()"
+            onload="handlePageImgLoad(this, '${item.baseName}')"
+            onerror="handlePageImgError(this, '${item.baseName}', '${safeFallback}')"
+            class="${imgClass}">
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 章節情節抉擇渲染（隱藏路線與派別標籤，選定即永久鎖定）
+    // ==========================================
+    function buildQuestionBoxHTML(chNum) {
+      const ev = CHAPTERS_DATA[chNum];
+      if (!ev) return "";
+
+      const chosenIdx = appState.eventChoices[chNum];
+      const isLocked = chosenIdx !== null;
+      const chosenObj = isLocked ? ev.choices[chosenIdx] : null;
+      const nextStage = chNum + 1;
+      const optionLetters = ["選項 A", "選項 B", "選項 C"];
+
+      return `
+        <div class="bg-[#efe4ce] border-2 border-[#4a2e1b] rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base sm:text-lg font-black text-[#4a2e1b]">🤔 ${ev.question}</h3>
+            ${isLocked
+              ? `<span class="text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-400 px-3 py-1 rounded-full">🔒 本組已完成本章抉擇（已鎖定）</span>`
+              : `<span class="text-xs font-black bg-amber-100 text-amber-900 border border-amber-400 px-3 py-1 rounded-full">👆 請依照自己的想法選擇（一旦選定即無法更改）</span>`
+            }
+          </div>
+
+          <div class="space-y-2.5">
+            ${ev.choices.map((ch, idx) => {
+              let cardClasses = "choice-btn w-full p-3.5 sm:p-4 rounded-2xl text-left border-2 transition ";
+              if (!isLocked) {
+                cardClasses += "bg-white hover:bg-amber-50 border-[#c5b393] cursor-pointer";
+              } else if (chosenIdx === idx) {
+                cardClasses += "bg-emerald-50 border-[#2d5a3c] ring-2 ring-[#2d5a3c]/25 cursor-default";
+              } else {
+                cardClasses += "bg-white/60 border-gray-300 opacity-55 cursor-not-allowed";
+              }
+
+              return `
+                <button type="button"
+                  ${isLocked ? "disabled" : `onclick="handleEventChoice(${chNum}, ${idx})"`}
+                  class="${cardClasses}">
+                  <div class="flex items-center justify-between gap-2 mb-0.5">
+                    <span class="font-black text-sm sm:text-base text-[#2c1a0e]">${optionLetters[idx]}：${ch.label}</span>
+                    ${chosenIdx === idx ? `<span class="shrink-0 text-xs font-black px-2.5 py-0.5 rounded-full bg-[#2d5a3c] text-amber-200">✓ 已選定</span>` : ""}
+                  </div>
+                  <p class="text-xs text-gray-600 leading-relaxed">${ch.desc}</p>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${chosenObj ? `
+            <div class="mt-3.5 p-3.5 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed animate-fade-in bg-amber-50 border-2 border-[#d97706] text-[#4a2e1b]">
+              ${chosenObj.feedback}
+            </div>
+          ` : ""}
+
+          ${isLocked ? `
+            <button type="button" onclick="unlockAndMoveTo(${nextStage})"
+              class="mt-4 w-full py-3.5 bg-gradient-to-r from-[#2d5a3c] to-[#1f422b] hover:opacity-95 text-amber-200 font-black text-sm sm:text-base rounded-2xl shadow-lg transition">
+              ${chNum < 10
+                ? `➡️ 前往【第 ${nextStage} 章：${CHAPTERS_DATA[nextStage].title}】`
+                : `🏆 冒險圓滿成功！前往【大結局：領取復古像素圖卡】➡️`
+              }
+            </button>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderInlineChapterQuestion(chNum, targetBoxId) {
+      const box = document.getElementById(targetBoxId);
+      if (box) box.innerHTML = buildQuestionBoxHTML(chNum);
+    }
+
+    function handleEventChoice(chNum, choiceIdx) {
+      if (appState.eventChoices[chNum] !== null) return;
+      appState.eventChoices[chNum] = choiceIdx;
+      updateTreehouseCodeUI();
+
+      if (chNum === 1) renderInlineChapterQuestion(1, "ch1-question-box");
+      else if (chNum === 2) renderInlineChapterQuestion(2, "ch2-question-box");
+      else renderEventStage(chNum);
+    }
+
+    function renderEventStage(chNum) {
+      const container = document.getElementById("stage-event");
+      const ev = CHAPTERS_DATA[chNum];
+      if (!container || !ev) return;
+
+      container.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="inline-block bg-[#2d5a3c] text-amber-200 text-xs font-black px-3.5 py-1 rounded-full mb-2">
+            第 ${chNum} 章 / 全 10 章 • 原著 ${ev.pages}〈${ev.title}〉
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#4a2e1b]">
+            ${ev.icon} 第 ${chNum} 章：${ev.title}
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-700 mt-1 max-w-2xl mx-auto">
+            請先與組員翻閱下方<strong>第 ${chNum} 章原著書頁（${ev.pages}）</strong>，再一起討論並做出本組抉擇！
+          </p>
+        </div>
+
+        <div id="event-flipbook-box" class="mb-5"></div>
+        ${buildQuestionBoxHTML(chNum)}
+      `;
+
+      renderChapterFlipbook(chNum, "event-flipbook-box");
+    }
+
+    // ==========================================
+    // 階段 11：大結局：5 張復古像素圖卡動態頒發系統
+    // ==========================================
+    const PIXEL_CARDS_CATALOG = {
+      scholar_observer: {
+        id: "scholar_observer",
+        slotLabel: "卡位 1 • 裝備卡",
+        title: "博學觀察家卡",
+        subtitle: "SCHOLAR OBSERVER",
+        badge: "📓 筆記本＋放大鏡齊備",
+        quote: "「隨身帶齊筆記本與放大鏡，不放過白堊紀山谷裡的任何微小線索，是最細心的實地研究者！」",
+        unlocked: true,
+        pixelSvg: `
+          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="160" height="110" fill="#1e3a2f"/>
+            <rect x="0" y="84" width="160" height="26" fill="#2d5a3c"/>
+            <rect x="12" y="24" width="16" height="60" fill="#5c3a21"/>
+            <rect x="4" y="12" width="32" height="20" fill="#3f7d52"/>
+            <rect x="46" y="30" width="34" height="44" fill="#d97706"/>
+            <rect x="50" y="34" width="26" height="36" fill="#fef3c7"/>
+            <rect x="54" y="40" width="18" height="3" fill="#78350f"/>
+            <rect x="54" y="47" width="18" height="3" fill="#78350f"/>
+            <rect x="54" y="54" width="12" height="3" fill="#78350f"/>
+            <rect x="92" y="26" width="24" height="24" fill="#fde047"/>
+            <rect x="96" y="30" width="16" height="16" fill="#bae6fd"/>
+            <rect x="112" y="46" width="8" height="8" fill="#92400e"/>
+            <rect x="118" y="52" width="8" height="8" fill="#92400e"/>
+            <rect x="124" y="58" width="8" height="8" fill="#78350f"/>
+            <rect x="134" y="20" width="4" height="4" fill="#fef08a"/>
+            <rect x="38" y="18" width="4" height="4" fill="#fef08a"/>
+          </svg>
+        `
+      },
+      prepared_explorer: {
+        id: "prepared_explorer",
+        slotLabel: "卡位 1 • 裝備卡",
+        title: "有備無患探險卡",
+        subtitle: "PREPARED EXPLORER",
+        badge: "🎒 實用求生裝備組",
+        quote: "「雖然沒同時帶齊筆記本與放大鏡，但你的背包裝滿了實用工具，隨時準備好應對野外突發狀況！」",
+        unlocked: true,
+        pixelSvg: `
+          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="160" height="110" fill="#2c241b"/>
+            <rect x="0" y="84" width="160" height="26" fill="#4a3723"/>
+            <rect x="56" y="24" width="48" height="52" fill="#b45309"/>
+            <rect x="62" y="30" width="36" height="20" fill="#d97706"/>
+            <rect x="64" y="54" width="32" height="18" fill="#92400e"/>
+            <rect x="76" y="46" width="8" height="8" fill="#fde047"/>
+            <rect x="24" y="46" width="20" height="10" fill="#fbbf24"/>
+            <rect x="44" y="44" width="6" height="14" fill="#fef08a"/>
+            <rect x="114" y="42" width="20" height="20" fill="#e5e7eb"/>
+            <rect x="122" y="46" width="4" height="12" fill="#dc2626"/>
+          </svg>
+        `
+      },
+      calm_strategist: {
+        id: "calm_strategist",
+        slotLabel: "卡位 2 • 風格卡",
+        title: "冷靜謀略家卡",
+        subtitle: "CALM STRATEGIST",
+        badge: "📚 傑克式理性分析",
+        quote: "「面對恐龍與未知危機時總能保持冷靜、善用知識查證並規劃路線，是隊伍裡最可靠的智多星！」",
+        unlocked: true,
+        pixelSvg: `
+          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="160" height="110" fill="#172554"/>
+            <rect x="0" y="84" width="160" height="26" fill="#1e3a8a"/>
+            <rect x="44" y="32" width="28" height="18" fill="#60a5fa"/>
+            <rect x="48" y="36" width="20" height="10" fill="#dbeafe"/>
+            <rect x="72" y="38" width="16" height="4" fill="#fbbf24"/>
+            <rect x="88" y="32" width="28" height="18" fill="#60a5fa"/>
+            <rect x="92" y="36" width="20" height="10" fill="#dbeafe"/>
+            <rect x="52" y="56" width="56" height="22" fill="#047857"/>
+            <rect x="56" y="60" width="48" height="14" fill="#fef3c7"/>
+            <rect x="78" y="56" width="4" height="22" fill="#78350f"/>
+          </svg>
+        `
+      },
+      brave_befriender: {
+        id: "brave_befriender",
+        slotLabel: "卡位 2 • 風格卡",
+        title: "勇敢親和者卡",
+        subtitle: "BRAVE BEFRIENDER",
+        badge: "🦅 安妮式熱情勇氣",
+        quote: "「用真誠與溫柔對待無齒翼龍亨利與恐龍谷的生靈，正因為你的善意，才贏得了飛越天空的奇蹟救援！」",
+        unlocked: true,
+        pixelSvg: `
+          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="160" height="110" fill="#451a03"/>
+            <rect x="0" y="84" width="160" height="26" fill="#78350f"/>
+            <rect x="30" y="42" width="100" height="10" fill="#d97706"/>
+            <rect x="46" y="34" width="68" height="8" fill="#f59e0b"/>
+            <rect x="72" y="22" width="16" height="36" fill="#fbbf24"/>
+            <rect x="88" y="20" width="24" height="8" fill="#fde047"/>
+            <rect x="70" y="62" width="8" height="8" fill="#ef4444"/>
+            <rect x="82" y="62" width="8" height="8" fill="#ef4444"/>
+            <rect x="66" y="68" width="28" height="8" fill="#ef4444"/>
+            <rect x="72" y="76" width="16" height="6" fill="#ef4444"/>
+          </svg>
+        `
+      },
+      style_locked: {
+        id: "style_locked",
+        slotLabel: "卡位 2 • 風格卡（需達 2 星解鎖）",
+        title: "風格圖卡尚未解鎖",
+        subtitle: "NEED 2 STARS",
+        badge: "🔒 傑克或安妮點數未滿 2 星",
+        quote: "「旅途中太常慌張逃跑囉！試著多發揮冷靜觀察（傑克）或勇敢親和（安妮）的特質，累積達 2 星即可解鎖此卡！」",
+        unlocked: false,
+        pixelSvg: `
+          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="160" height="110" fill="#292524"/>
+            <rect x="66" y="24" width="28" height="22" fill="#78716c"/>
+            <rect x="72" y="30" width="16" height="16" fill="#292524"/>
+            <rect x="56" y="44" width="48" height="38" fill="#57534e"/>
+            <rect x="76" y="56" width="8" height="14" fill="#1c1917"/>
+          </svg>
+        `
+      },
+      cretaceous_champion: {
+        id: "cretaceous_champion",
+        slotLabel: "卡位 3 • 終極榮譽金卡",
+        title: "白堊紀絕境突圍王",
+        subtitle: "CRETACEOUS CHAMPION",
+        badge: "👑 滿 3 星終極榮譽認證",
+        quote: "「在暴龍與白堊紀的重重危機中展現出非凡的冷靜與勇氣，成功守護夥伴並帶著『M』字徽章平安凱旋！」",
+        unlocked: true,
+        pixelSvg: `
+          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="160" height="110" fill="#3b1d08"/>
+            <rect x="0" y="86" width="160" height="24" fill="#78350f"/>
+            <rect x="52" y="24" width="8" height="14" fill="#fde047"/>
+            <rect x="76" y="18" width="8" height="20" fill="#fde047"/>
+            <rect x="100" y="24" width="8" height="14" fill="#fde047"/>
+            <rect x="52" y="38" width="56" height="12" fill="#f59e0b"/>
+            <rect x="60" y="54" width="40" height="30" fill="#fbbf24"/>
+            <rect x="68" y="60" width="4" height="18" fill="#78350f"/>
+            <rect x="72" y="64" width="4" height="6" fill="#78350f"/>
+            <rect x="78" y="68" width="4" height="6" fill="#78350f"/>
+            <rect x="84" y="64" width="4" height="6" fill="#78350f"/>
+            <rect x="88" y="60" width="4" height="18" fill="#78350f"/>
+          </svg>
+        `
+      },
+      champion_locked: {
+        id: "champion_locked",
+        slotLabel: "卡位 3 • 終極榮譽金卡（需滿 3 星解鎖）",
+        title: "終極榮譽金卡尚未解鎖",
+        subtitle: "NEED 3 STARS",
+        badge: "🔒 傑克或安妮點數未滿 3 星",
+        quote: "「需要累積達 3 星以上的冷靜或勇敢抉擇，才能鑄造這張閃耀的『白堊紀絕境突圍王』金卡喔！」",
+        unlocked: false,
+        pixelSvg: `
+          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="160" height="110" fill="#1c1917"/>
+            <rect x="66" y="24" width="28" height="22" fill="#78716c"/>
+            <rect x="72" y="30" width="16" height="16" fill="#1c1917"/>
+            <rect x="56" y="44" width="48" height="38" fill="#44403c"/>
+            <rect x="76" y="56" width="8" height="14" fill="#0c0a09"/>
+          </svg>
+        `
+      }
+    };
+
+    function renderFinaleStage() {
+      const container = document.getElementById("stage-11");
+      if (!container) return;
+
+      const { jackPts, anniePts, panicPts, treehouseCode } = calculateAdventureStats();
+      const maxHeroStars = Math.max(jackPts, anniePts);
+
+      const hasNotebook = appState.selectedBag.includes("notebook");
+      const hasMagnifying = appState.selectedBag.includes("magnifying");
+      const slot1Card = (hasNotebook && hasMagnifying)
+        ? PIXEL_CARDS_CATALOG.scholar_observer
+        : PIXEL_CARDS_CATALOG.prepared_explorer;
+
+      let slot2Card = PIXEL_CARDS_CATALOG.style_locked;
+      if (maxHeroStars >= 2) {
+        slot2Card = jackPts >= anniePts
+          ? PIXEL_CARDS_CATALOG.calm_strategist
+          : PIXEL_CARDS_CATALOG.brave_befriender;
+      }
+
+      const slot3Card = maxHeroStars >= 3
+        ? PIXEL_CARDS_CATALOG.cretaceous_champion
+        : PIXEL_CARDS_CATALOG.champion_locked;
+
+      const awardedCards = [slot1Card, slot2Card, slot3Card];
+
+      const bagNames = appState.selectedBag.length > 0
+        ? appState.selectedBag.map(id => {
+            const it = BAG_ITEMS.find(x => x.id === id);
+            return it ? `${it.icon} ${it.name}` : "";
+          }).join("、")
+        : "尚未選擇";
+
+      container.innerHTML = `
+        <div class="text-center mb-5">
+          <span class="inline-block bg-amber-100 text-amber-900 border border-amber-400 text-xs font-black px-4 py-1 rounded-full mb-2">
+            🎉 恭喜完成《神奇樹屋 1：恐龍谷大冒險》全 10 章挑戰！
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#4a2e1b]">
+            🏆 白堊紀探險家復古像素圖卡頒獎台
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-600 mt-1">
+            系統已根據你們的背包裝備與作答傾向頒發專屬圖卡（點擊卡片翻開評語）
+          </p>
+        </div>
+
+        <div class="bg-[#efe4ce] border-2 border-[#8c5a2b] rounded-2xl p-4 mb-5 space-y-2.5 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#2d5a3c] text-amber-200 px-4 py-2.5 rounded-xl">
+            <span class="font-black">🔐 本組最終樹屋暗號：</span>
+            <code class="font-mono font-black text-base text-amber-300 tracking-wider">${treehouseCode}</code>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bg-white/85 rounded-xl p-3 border border-[#d1c1a3]">
+              <span class="text-xs font-black text-[#2d5a3c] block mb-0.5">🎒 本組背包裝備</span>
+              <span class="font-bold text-[#2c1a0e]">${bagNames}</span>
+            </div>
+            <div class="bg-white/85 rounded-xl p-3 border border-[#d1c1a3]">
+              <span class="text-xs font-black text-[#2d5a3c] block mb-0.5">⭐ 探險特質星數統計</span>
+              <span class="font-bold text-[#2c1a0e]">傑克冷靜 <strong>${jackPts}</strong> 星 ／ 安妮勇敢 <strong>${anniePts}</strong> 星 ／ 慌張 <strong>${panicPts}</strong> 次</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          ${awardedCards.map(card => `
+            <div onclick="this.querySelector('.flip-inner').classList.toggle('is-flipped')" class="flip-perspective h-64 cursor-pointer select-none">
+              <div class="flip-inner">
+                <div class="flip-face ${card.unlocked ? "bg-[#2c1810] border-4 border-amber-400" : "bg-stone-800 border-4 border-stone-500"} p-3 flex flex-col justify-between text-center text-white shadow-xl">
+                  <div class="text-[10px] font-black tracking-wider px-2 py-0.5 rounded-full ${card.unlocked ? "bg-amber-400 text-[#2c1810]" : "bg-stone-600 text-stone-200"}">
+                    ${card.slotLabel}
+                  </div>
+                  <div class="my-1.5 flex-1 rounded-xl overflow-hidden border-2 ${card.unlocked ? "border-amber-300/60" : "border-stone-600"}">
+                    ${card.pixelSvg}
+                  </div>
+                  <div>
+                    <h3 class="text-base font-black ${card.unlocked ? "text-amber-300" : "text-stone-300"}">${card.title}</h3>
+                    <span class="text-[10px] text-amber-100/80 block mt-0.5">👆 點擊翻面查看評語</span>
+                  </div>
+                </div>
+
+                <div class="flip-face flip-back ${card.unlocked ? "bg-[#fffbeb] border-4 border-amber-500 text-[#4a2e1b]" : "bg-stone-100 border-4 border-stone-400 text-stone-700"} p-4 flex flex-col items-center justify-center text-center shadow-xl">
+                  <span class="text-xs font-black px-2.5 py-0.5 rounded-full mb-2 ${card.unlocked ? "bg-[#2d5a3c] text-amber-200" : "bg-stone-300 text-stone-700"}">
+                    ${card.badge}
+                  </span>
+                  <h4 class="font-black text-base mb-1.5">${card.title}</h4>
+                  <p class="text-xs sm:text-sm font-bold leading-relaxed">
+                    ${card.quote}
+                  </p>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="bg-[#f3ead3] border-2 border-[#c5b393] rounded-2xl p-4 mb-6">
+          <div class="text-xs font-black text-[#4a2e1b] mb-2">🗂️ 《恐龍谷大冒險》全 5 張復古像素圖卡圖鑑</div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+            ${[
+              PIXEL_CARDS_CATALOG.scholar_observer,
+              PIXEL_CARDS_CATALOG.prepared_explorer,
+              PIXEL_CARDS_CATALOG.calm_strategist,
+              PIXEL_CARDS_CATALOG.brave_befriender,
+              PIXEL_CARDS_CATALOG.cretaceous_champion
+            ].map(c => {
+              const isOwned = awardedCards.some(a => a.id === c.id);
+              return `
+                <div class="p-2 rounded-xl border ${isOwned ? "bg-amber-50 border-amber-500 font-black text-[#4a2e1b]" : "bg-white/60 border-stone-300 text-stone-500"}">
+                  <div>${isOwned ? "✅" : "🔒"} ${c.title}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button type="button" onclick="goToStage(1)" class="flex-1 py-3 bg-[#f3ead3] hover:bg-[#e6d6b3] text-[#4a2e1b] font-bold rounded-xl border border-[#8c5a2b] transition">
+            📖 回到第 1 章重溫故事
+          </button>
+          <button type="button" onclick="goToWelcome()" class="flex-1 py-3 bg-gradient-to-r from-[#2d5a3c] to-[#1b3624] text-amber-200 font-bold rounded-xl shadow hover:opacity-95 transition">
+            🏠 返回活動首頁
+          </button>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 彈窗控制：通用提示 / 背包 / 探險筆記 / 教師面板
+    // ==========================================
+    function showInfoModal(icon, title, msg) {
+      document.getElementById("info-modal-icon").innerText = icon;
+      document.getElementById("info-modal-title").innerText = title;
+      document.getElementById("info-modal-msg").innerText = msg;
+      document.getElementById("info-modal")?.classList.remove("hidden");
+    }
+
+    function closeInfoModal() {
+      document.getElementById("info-modal")?.classList.add("hidden");
+    }
+
+    function openBagModal() {
+      const listEl = document.getElementById("bag-modal-list");
+      if (listEl) {
+        if (appState.selectedBag.length === 0) {
+          listEl.innerHTML = `<p class="text-sm text-gray-600 text-center py-4">背包目前還是空的喔！請先在「🎒 出發背包抉擇」挑選 3 樣物品。</p>`;
+        } else {
+          listEl.innerHTML = appState.selectedBag.map(id => {
+            const it = BAG_ITEMS.find(x => x.id === id);
+            if (!it) return "";
+            return `
+              <div class="p-3 bg-white rounded-xl border border-[#c5b393] flex items-start gap-3">
+                <span class="text-2xl">${it.icon}</span>
+                <div>
+                  <div class="font-black text-sm text-[#2c1a0e]">${it.name}</div>
+                  <div class="text-xs text-gray-600 mt-0.5">${it.desc}</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+      document.getElementById("bag-modal")?.classList.remove("hidden");
+    }
+
+    function closeBagModal() {
+      document.getElementById("bag-modal")?.classList.add("hidden");
+    }
+
+    function openClueModal() {
+      const listEl = document.getElementById("clue-modal-list");
+      if (listEl) {
+        const unlockedNotes = [];
+        for (let ch = 1; ch <= 10; ch++) {
+          if (ch <= appState.maxUnlockedStage && CHAPTERS_DATA[ch]) {
+            unlockedNotes.push(`
+              <div class="p-3 bg-white rounded-xl border border-amber-300 shadow-sm">
+                <div class="text-xs font-black text-[#2d5a3c] mb-0.5">第 ${ch} 章：${CHAPTERS_DATA[ch].title}（${CHAPTERS_DATA[ch].pages}）</div>
+                <p class="text-xs sm:text-sm text-gray-800 leading-relaxed">${CHAPTERS_DATA[ch].noteUnlocked}</p>
+              </div>
+            `);
+          }
+        }
+        listEl.innerHTML = unlockedNotes.length > 0
+          ? unlockedNotes.join("")
+          : `<p class="text-center text-gray-600 py-6">目前尚未進入第 1 章，開始冒險後就會自動記錄線索筆記喔！</p>`;
+      }
+      document.getElementById("clue-modal")?.classList.remove("hidden");
+    }
+
+    function closeClueModal() {
+      document.getElementById("clue-modal")?.classList.add("hidden");
+    }
+
+    function openTeacherModal() {
+      document.getElementById("teacher-modal")?.classList.remove("hidden");
+      document.getElementById("teacher-pin-input")?.focus();
+    }
+
+    function closeTeacherModal() {
+      document.getElementById("teacher-modal")?.classList.add("hidden");
+    }
+
+    function executeTeacherJump(targetStage) {
+      const pin = document.getElementById("teacher-pin-input")?.value.trim() || "";
+      if (!VALID_TEACHER_PINS.includes(pin)) {
+        showInfoModal("❌", "授權碼錯誤", "請輸入正確的教師授權碼才能跳轉關卡喔！");
+        return;
+      }
+
+      closeTeacherModal();
+      document.getElementById("welcome-view")?.classList.add("hidden");
+      document.getElementById("adventure-workspace")?.classList.remove("hidden");
+
+      if (targetStage > appState.maxUnlockedStage) {
+        appState.maxUnlockedStage = targetStage;
+      }
+      goToStage(targetStage);
+    }
+
+    // 初始化導覽列與樹屋暗號
+    window.addEventListener("DOMContentLoaded", () => {
+      syncAllStepperButtons();
+      updateTreehouseCodeUI();
+    });
+  </script>
+</body>
+</html>
