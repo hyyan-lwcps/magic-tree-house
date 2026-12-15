@@ -1601,109 +1601,52 @@
     }
 
     // ==========================================
-    // 階段 11：大結局：5 張復古像素圖卡動態頒發系統
+    // 階段 11：大結局：5 張復古像素圖卡動態頒發系統（串接真實圖檔版）
     // ==========================================
     const PIXEL_CARDS_CATALOG = {
       scholar_observer: {
         id: "scholar_observer",
+        imgBase: "card_scholar",
         slotLabel: "卡位 1 • 裝備卡",
         title: "博學觀察家卡",
-        subtitle: "SCHOLAR OBSERVER",
+        subtitle: "SCHOLARLY OBSERVER",
         badge: "📓 筆記本＋放大鏡齊備",
         quote: "「隨身帶齊筆記本與放大鏡，不放過白堊紀山谷裡的任何微小線索，是最細心的實地研究者！」",
-        unlocked: true,
-        pixelSvg: `
-          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
-            <rect width="160" height="110" fill="#1e3a2f"/>
-            <rect x="0" y="84" width="160" height="26" fill="#2d5a3c"/>
-            <rect x="12" y="24" width="16" height="60" fill="#5c3a21"/>
-            <rect x="4" y="12" width="32" height="20" fill="#3f7d52"/>
-            <rect x="46" y="30" width="34" height="44" fill="#d97706"/>
-            <rect x="50" y="34" width="26" height="36" fill="#fef3c7"/>
-            <rect x="54" y="40" width="18" height="3" fill="#78350f"/>
-            <rect x="54" y="47" width="18" height="3" fill="#78350f"/>
-            <rect x="54" y="54" width="12" height="3" fill="#78350f"/>
-            <rect x="92" y="26" width="24" height="24" fill="#fde047"/>
-            <rect x="96" y="30" width="16" height="16" fill="#bae6fd"/>
-            <rect x="112" y="46" width="8" height="8" fill="#92400e"/>
-            <rect x="118" y="52" width="8" height="8" fill="#92400e"/>
-            <rect x="124" y="58" width="8" height="8" fill="#78350f"/>
-            <rect x="134" y="20" width="4" height="4" fill="#fef08a"/>
-            <rect x="38" y="18" width="4" height="4" fill="#fef08a"/>
-          </svg>
-        `
+        unlocked: true
       },
       prepared_explorer: {
         id: "prepared_explorer",
+        imgBase: "card_explorer",
         slotLabel: "卡位 1 • 裝備卡",
         title: "有備無患探險卡",
         subtitle: "PREPARED EXPLORER",
         badge: "🎒 實用求生裝備組",
         quote: "「雖然沒同時帶齊筆記本與放大鏡，但你的背包裝滿了實用工具，隨時準備好應對野外突發狀況！」",
-        unlocked: true,
-        pixelSvg: `
-          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
-            <rect width="160" height="110" fill="#2c241b"/>
-            <rect x="0" y="84" width="160" height="26" fill="#4a3723"/>
-            <rect x="56" y="24" width="48" height="52" fill="#b45309"/>
-            <rect x="62" y="30" width="36" height="20" fill="#d97706"/>
-            <rect x="64" y="54" width="32" height="18" fill="#92400e"/>
-            <rect x="76" y="46" width="8" height="8" fill="#fde047"/>
-            <rect x="24" y="46" width="20" height="10" fill="#fbbf24"/>
-            <rect x="44" y="44" width="6" height="14" fill="#fef08a"/>
-            <rect x="114" y="42" width="20" height="20" fill="#e5e7eb"/>
-            <rect x="122" y="46" width="4" height="12" fill="#dc2626"/>
-          </svg>
-        `
+        unlocked: true
       },
       calm_strategist: {
         id: "calm_strategist",
+        imgBase: "card_strategist",
         slotLabel: "卡位 2 • 風格卡",
         title: "冷靜謀略家卡",
         subtitle: "CALM STRATEGIST",
         badge: "📚 傑克式理性分析",
         quote: "「面對恐龍與未知危機時總能保持冷靜、善用知識查證並規劃路線，是隊伍裡最可靠的智多星！」",
-        unlocked: true,
-        pixelSvg: `
-          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
-            <rect width="160" height="110" fill="#172554"/>
-            <rect x="0" y="84" width="160" height="26" fill="#1e3a8a"/>
-            <rect x="44" y="32" width="28" height="18" fill="#60a5fa"/>
-            <rect x="48" y="36" width="20" height="10" fill="#dbeafe"/>
-            <rect x="72" y="38" width="16" height="4" fill="#fbbf24"/>
-            <rect x="88" y="32" width="28" height="18" fill="#60a5fa"/>
-            <rect x="92" y="36" width="20" height="10" fill="#dbeafe"/>
-            <rect x="52" y="56" width="56" height="22" fill="#047857"/>
-            <rect x="56" y="60" width="48" height="14" fill="#fef3c7"/>
-            <rect x="78" y="56" width="4" height="22" fill="#78350f"/>
-          </svg>
-        `
+        unlocked: true
       },
       brave_befriender: {
         id: "brave_befriender",
+        imgBase: "card_befriender",
         slotLabel: "卡位 2 • 風格卡",
         title: "勇敢親和者卡",
         subtitle: "BRAVE BEFRIENDER",
         badge: "🦅 安妮式熱情勇氣",
         quote: "「用真誠與溫柔對待無齒翼龍亨利與恐龍谷的生靈，正因為你的善意，才贏得了飛越天空的奇蹟救援！」",
-        unlocked: true,
-        pixelSvg: `
-          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
-            <rect width="160" height="110" fill="#451a03"/>
-            <rect x="0" y="84" width="160" height="26" fill="#78350f"/>
-            <rect x="30" y="42" width="100" height="10" fill="#d97706"/>
-            <rect x="46" y="34" width="68" height="8" fill="#f59e0b"/>
-            <rect x="72" y="22" width="16" height="36" fill="#fbbf24"/>
-            <rect x="88" y="20" width="24" height="8" fill="#fde047"/>
-            <rect x="70" y="62" width="8" height="8" fill="#ef4444"/>
-            <rect x="82" y="62" width="8" height="8" fill="#ef4444"/>
-            <rect x="66" y="68" width="28" height="8" fill="#ef4444"/>
-            <rect x="72" y="76" width="16" height="6" fill="#ef4444"/>
-          </svg>
-        `
+        unlocked: true
       },
       style_locked: {
         id: "style_locked",
+        imgBase: null,
         slotLabel: "卡位 2 • 風格卡（需達 2 星解鎖）",
         title: "風格圖卡尚未解鎖",
         subtitle: "NEED 2 STARS",
@@ -1711,42 +1654,28 @@
         quote: "「旅途中太常慌張逃跑囉！試著多發揮冷靜觀察（傑克）或勇敢親和（安妮）的特質，累積達 2 星即可解鎖此卡！」",
         unlocked: false,
         pixelSvg: `
-          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
-            <rect width="160" height="110" fill="#292524"/>
-            <rect x="66" y="24" width="28" height="22" fill="#78716c"/>
-            <rect x="72" y="30" width="16" height="16" fill="#292524"/>
-            <rect x="56" y="44" width="48" height="38" fill="#57534e"/>
-            <rect x="76" y="56" width="8" height="14" fill="#1c1917"/>
+          <svg viewBox="0 0 160 200" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="160" height="200" fill="#292524"/>
+            <rect x="66" y="64" width="28" height="22" fill="#78716c"/>
+            <rect x="72" y="70" width="16" height="16" fill="#292524"/>
+            <rect x="56" y="84" width="48" height="38" fill="#57534e"/>
+            <rect x="76" y="96" width="8" height="14" fill="#1c1917"/>
           </svg>
         `
       },
       cretaceous_champion: {
         id: "cretaceous_champion",
+        imgBase: "card_master",
         slotLabel: "卡位 3 • 終極榮譽金卡",
         title: "白堊紀絕境突圍王",
-        subtitle: "CRETACEOUS CHAMPION",
+        subtitle: "CRETACEOUS ESCAPE MASTER",
         badge: "👑 滿 3 星終極榮譽認證",
         quote: "「在暴龍與白堊紀的重重危機中展現出非凡的冷靜與勇氣，成功守護夥伴並帶著『M』字徽章平安凱旋！」",
-        unlocked: true,
-        pixelSvg: `
-          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
-            <rect width="160" height="110" fill="#3b1d08"/>
-            <rect x="0" y="86" width="160" height="24" fill="#78350f"/>
-            <rect x="52" y="24" width="8" height="14" fill="#fde047"/>
-            <rect x="76" y="18" width="8" height="20" fill="#fde047"/>
-            <rect x="100" y="24" width="8" height="14" fill="#fde047"/>
-            <rect x="52" y="38" width="56" height="12" fill="#f59e0b"/>
-            <rect x="60" y="54" width="40" height="30" fill="#fbbf24"/>
-            <rect x="68" y="60" width="4" height="18" fill="#78350f"/>
-            <rect x="72" y="64" width="4" height="6" fill="#78350f"/>
-            <rect x="78" y="68" width="4" height="6" fill="#78350f"/>
-            <rect x="84" y="64" width="4" height="6" fill="#78350f"/>
-            <rect x="88" y="60" width="4" height="18" fill="#78350f"/>
-          </svg>
-        `
+        unlocked: true
       },
       champion_locked: {
         id: "champion_locked",
+        imgBase: null,
         slotLabel: "卡位 3 • 終極榮譽金卡（需滿 3 星解鎖）",
         title: "終極榮譽金卡尚未解鎖",
         subtitle: "NEED 3 STARS",
@@ -1754,16 +1683,35 @@
         quote: "「需要累積達 3 星以上的冷靜或勇敢抉擇，才能鑄造這張閃耀的『白堊紀絕境突圍王』金卡喔！」",
         unlocked: false,
         pixelSvg: `
-          <svg viewBox="0 0 160 110" shape-rendering="crispEdges" class="w-full h-full">
-            <rect width="160" height="110" fill="#1c1917"/>
-            <rect x="66" y="24" width="28" height="22" fill="#78716c"/>
-            <rect x="72" y="30" width="16" height="16" fill="#1c1917"/>
-            <rect x="56" y="44" width="48" height="38" fill="#44403c"/>
-            <rect x="76" y="56" width="8" height="14" fill="#0c0a09"/>
+          <svg viewBox="0 0 160 200" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="160" height="200" fill="#1c1917"/>
+            <rect x="66" y="64" width="28" height="22" fill="#78716c"/>
+            <rect x="72" y="70" width="16" height="16" fill="#1c1917"/>
+            <rect x="56" y="84" width="48" height="38" fill="#44403c"/>
+            <rect x="76" y="96" width="8" height="14" fill="#0c0a09"/>
           </svg>
         `
       }
     };
+
+    // 自動嘗試 .jpg / .jpeg / .png 副檔名，避免大小寫或副檔名差異導致破圖
+    function handleCardImgError(imgEl, imgBase, title) {
+      const exts = [".jpg", ".jpeg", ".png", ".JPG", ".JPEG", ".PNG"];
+      const step = parseInt(imgEl.dataset.tryStep || "0", 10) + 1;
+      if (step < exts.length) {
+        imgEl.dataset.tryStep = String(step);
+        imgEl.src = `${imgBase}${exts[step]}`;
+        return;
+      }
+      const fallback = document.createElement("div");
+      fallback.className = "w-full h-full flex flex-col items-center justify-center p-4 bg-[#2c1810] text-amber-200 text-center";
+      fallback.innerHTML = `
+        <div class="text-3xl mb-2">🖼️</div>
+        <div class="font-black text-sm mb-1">${title}</div>
+        <div class="text-[11px] text-amber-100/75">請確認根目錄已上傳<br><code class="bg-black/40 px-1.5 py-0.5 rounded">${imgBase}.jpg</code></div>
+      `;
+      if (imgEl.parentNode) imgEl.parentNode.replaceChild(fallback, imgEl);
+    }
 
     function renderFinaleStage() {
       const container = document.getElementById("stage-11");
@@ -1807,7 +1755,7 @@
             🏆 白堊紀探險家復古像素圖卡頒獎台
           </h2>
           <p class="text-xs sm:text-sm text-gray-600 mt-1">
-            系統已根據你們的背包裝備與作答傾向頒發專屬圖卡（點擊卡片翻開評語）
+            系統已根據你們的背包裝備與作答傾向頒發專屬圖卡（點擊卡片可翻面查看評語或下載收藏）
           </p>
         </div>
 
@@ -1828,32 +1776,54 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <!-- 4:5 直式復古像素實體圖卡展示區 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
           ${awardedCards.map(card => `
-            <div onclick="this.querySelector('.flip-inner').classList.toggle('is-flipped')" class="flip-perspective h-64 cursor-pointer select-none">
-              <div class="flip-inner">
-                <div class="flip-face ${card.unlocked ? "bg-[#2c1810] border-4 border-amber-400" : "bg-stone-800 border-4 border-stone-500"} p-3 flex flex-col justify-between text-center text-white shadow-xl">
-                  <div class="text-[10px] font-black tracking-wider px-2 py-0.5 rounded-full ${card.unlocked ? "bg-amber-400 text-[#2c1810]" : "bg-stone-600 text-stone-200"}">
-                    ${card.slotLabel}
-                  </div>
-                  <div class="my-1.5 flex-1 rounded-xl overflow-hidden border-2 ${card.unlocked ? "border-amber-300/60" : "border-stone-600"}">
-                    ${card.pixelSvg}
-                  </div>
-                  <div>
-                    <h3 class="text-base font-black ${card.unlocked ? "text-amber-300" : "text-stone-300"}">${card.title}</h3>
-                    <span class="text-[10px] text-amber-100/80 block mt-0.5">👆 點擊翻面查看評語</span>
-                  </div>
-                </div>
+            <div class="flex flex-col">
+              <div class="text-center text-xs font-black tracking-wider py-1.5 px-3 rounded-t-xl ${card.unlocked ? "bg-[#2d5a3c] text-amber-200 border-t-2 border-x-2 border-amber-500" : "bg-stone-700 text-stone-200 border-t-2 border-x-2 border-stone-500"}">
+                ${card.slotLabel}
+              </div>
 
-                <div class="flip-face flip-back ${card.unlocked ? "bg-[#fffbeb] border-4 border-amber-500 text-[#4a2e1b]" : "bg-stone-100 border-4 border-stone-400 text-stone-700"} p-4 flex flex-col items-center justify-center text-center shadow-xl">
-                  <span class="text-xs font-black px-2.5 py-0.5 rounded-full mb-2 ${card.unlocked ? "bg-[#2d5a3c] text-amber-200" : "bg-stone-300 text-stone-700"}">
-                    ${card.badge}
-                  </span>
-                  <h4 class="font-black text-base mb-1.5">${card.title}</h4>
-                  <p class="text-xs sm:text-sm font-bold leading-relaxed">
-                    ${card.quote}
-                  </p>
+              <div onclick="this.querySelector('.flip-inner').classList.toggle('is-flipped')" class="flip-perspective aspect-[4/5] w-full cursor-pointer select-none">
+                <div class="flip-inner">
+                  <!-- 正面：完整顯示 4:5 實體像素圖卡 -->
+                  <div class="flip-face !rounded-t-none !rounded-b-2xl ${card.unlocked ? "bg-[#2c1810] border-2 border-amber-500" : "bg-stone-800 border-2 border-stone-500"} flex flex-col justify-between text-center text-white shadow-xl">
+                    ${card.unlocked && card.imgBase
+                      ? `<img src="${card.imgBase}.jpg" alt="${card.title}" data-try-step="0"
+                           onerror="handleCardImgError(this, '${card.imgBase}', '${card.title}')"
+                           class="w-full h-full object-cover">`
+                      : `<div class="p-3 flex flex-col justify-between h-full">
+                           <div class="my-1.5 flex-1 rounded-xl overflow-hidden border-2 border-stone-600">
+                             ${card.pixelSvg}
+                           </div>
+                           <div>
+                             <h3 class="text-base font-black text-stone-300">${card.title}</h3>
+                             <span class="text-[10px] text-amber-100/80 block mt-0.5">👆 點擊翻面查看解鎖條件</span>
+                           </div>
+                         </div>`
+                    }
+                  </div>
+
+                  <!-- 背面：評語與下載按鈕 -->
+                  <div class="flip-face flip-back !rounded-t-none !rounded-b-2xl ${card.unlocked ? "bg-[#fffbeb] border-2 border-amber-500 text-[#4a2e1b]" : "bg-stone-100 border-2 border-stone-400 text-stone-700"} p-4 flex flex-col items-center justify-center text-center shadow-xl">
+                    <span class="text-xs font-black px-2.5 py-0.5 rounded-full mb-2 ${card.unlocked ? "bg-[#2d5a3c] text-amber-200" : "bg-stone-300 text-stone-700"}">
+                      ${card.badge}
+                    </span>
+                    <h4 class="font-black text-base mb-1.5">${card.title}</h4>
+                    <p class="text-xs sm:text-sm font-bold leading-relaxed mb-3">
+                      ${card.quote}
+                    </p>
+                    ${card.unlocked && card.imgBase ? `
+                      <a href="${card.imgBase}.jpg" download="${card.imgBase}.jpg" onclick="event.stopPropagation()"
+                        class="px-3.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-[#2c1a0e] font-black text-xs rounded-lg shadow transition">
+                        ⬇️ 下載保存此圖卡
+                      </a>
+                    ` : ""}
+                  </div>
                 </div>
+              </div>
+              <div class="text-center text-[11px] font-bold text-[#78350f] mt-1.5">
+                👆 點擊卡片可翻面查看評語${card.unlocked ? "與下載" : ""}
               </div>
             </div>
           `).join("")}
@@ -1889,7 +1859,7 @@
         </div>
       `;
     }
-
+    
     // ==========================================
     // 彈窗控制：通用提示 / 背包 / 探險筆記 / 教師面板
     // ==========================================
